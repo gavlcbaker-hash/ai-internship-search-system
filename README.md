@@ -4,6 +4,8 @@ I needed a Summer 2027 internship, and my school requires one to graduate. Searc
 
 I built it in November 2026 with Claude Code. I set the goals, the rules and the scoring, decided what each view should show, and reviewed the output. Claude Code wrote most of the code.
 
+**[Try the live demo](https://gavlcbaker-hash.github.io/ai-internship-search-system/dashboard/demo.html)** (sample data, no sign-in).
+
 ![Today view of the dashboard](docs/dashboard-today.jpg)
 
 ## What it does
