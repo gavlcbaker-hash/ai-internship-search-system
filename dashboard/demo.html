@@ -1,0 +1,2052 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<title>Summer 2027 Pipeline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a mission board. Title and four numbers on top, a sticky section menu, then one focused view at a time (Today, Startups, Packages, All roles, Alumni, Progress). */
+:root {
+  --bg: #f4f6f9; --panel: #ffffff; --ink: #14213a; --muted: #5b6678; --line: #dde2ea;
+  --accent: #1f3864; --sea: #0f7c86; --sea-soft: #e1f2f3;
+  --ok: #2f7d4f; --ok-soft: #e3f1e8; --warn: #a3620a; --warn-soft: #fbf0dc; --bad: #b3362f; --bad-soft: #f8e4e2;
+  --chip: #eef1f6;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-data: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1522; --panel: #162033; --ink: #e6ebf3; --muted: #9aa6b8; --line: #27334a;
+  --accent: #8fb0ea; --sea: #4cc3cc; --sea-soft: #12343b;
+  --ok: #6cc391; --ok-soft: #173326; --warn: #e2a64b; --warn-soft: #3a2b12; --bad: #ef8a82; --bad-soft: #3d1c1a;
+  --chip: #1f2b42; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e1522; --panel: #162033; --ink: #e6ebf3; --muted: #9aa6b8; --line: #27334a;
+  --accent: #8fb0ea; --sea: #4cc3cc; --sea-soft: #12343b;
+  --ok: #6cc391; --ok-soft: #173326; --warn: #e2a64b; --warn-soft: #3a2b12; --bad: #ef8a82; --bad-soft: #3d1c1a;
+  --chip: #1f2b42; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 22px; }
+h1, h2 { font-family: var(--f-display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 17px; font-weight: 700; }
+.eyebrow { font-family: var(--f-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sub { color: var(--muted); max-width: 70ch; margin: 4px 0 0; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.goal { font-family: var(--f-data); font-size: 12px; color: var(--sea); border: 1px solid var(--sea); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.kpi { background: var(--panel); padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.kpi .num { font-family: var(--f-display); font-weight: 800; font-size: 30px; font-variant-numeric: tabular-nums; }
+.kpi .lbl { font-size: 12px; color: var(--muted); }
+.kpi .hint { font-size: 12px; color: var(--muted); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+section { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sechead p { margin: 0; color: var(--muted); font-size: 12px; }
+
+.list { display: grid; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: center; }
+.item:first-child { border-top: 0; }
+.item .co { font-weight: 600; }
+.item .ti { color: var(--ink); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; align-items: center; }
+.chip { font-size: 11px; background: var(--chip); color: var(--muted); border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+.chip.pm { background: var(--sea-soft); color: var(--sea); font-weight: 600; }
+.chip.tierA { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.chip.tierB { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.chip.flag { background: var(--bad-soft); color: var(--bad); white-space: normal; }
+.fit { font-family: var(--f-data); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.id { font-family: var(--f-data); font-size: 11px; color: var(--muted); }
+.next { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.ctrl { display: flex; gap: 8px; align-items: center; justify-content: end; flex-wrap: wrap; }
+a.open { color: var(--accent); font-weight: 600; font-size: 13px; text-decoration: none; border-bottom: 1px solid currentColor; }
+a.open:focus-visible, select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+select, input[type="search"], input[type="text"] { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; }
+select.status { max-width: 180px; }
+select.status[data-g="applied"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+select.status[data-g="offer"] { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+select.status[data-g="closed"] { color: var(--muted); }
+.empty { padding: 18px 14px; color: var(--muted); }
+
+.bars { display: grid; gap: 8px; padding: 14px; }
+.bar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 36px; gap: 10px; align-items: center; font-size: 12px; }
+.bar .track { height: 12px; background: var(--chip); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.bar .fill.sea { background: var(--sea); }
+.bar .fill.ok { background: var(--ok); }
+.bar .fill.mut { background: var(--muted); opacity: .5; }
+.bar .n { font-family: var(--f-data); text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .bar { grid-template-columns: 110px minmax(0, 1fr) 30px; } }
+.mix { padding: 14px; display: grid; gap: 10px; }
+.stack { display: flex; height: 22px; border-radius: 4px; overflow: hidden; background: var(--chip); }
+.stack span { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.target { font-size: 12px; color: var(--muted); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.filters input[type="search"] { flex: 1 1 200px; }
+.row { display: grid; grid-template-columns: 54px minmax(0, 2.4fr) minmax(0, 1fr) 70px minmax(150px, 1fr) minmax(0, 1.4fr) 50px; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); align-items: center; }
+.row.head { border-top: 0; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-family: var(--f-data); }
+.row .note { width: 100%; }
+.row.isclosed .co, .row.isclosed .ti { color: var(--muted); }
+@media (max-width: 860px) {
+  .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .row.head { display: none; }
+  .row > .c-id, .row > .c-fit { display: none; }
+  .row > .c-role { grid-column: 1 / -1; }
+  .row > .c-note { grid-column: 1 / -1; }
+}
+.count { font-family: var(--f-data); font-size: 12px; color: var(--muted); }
+footer { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+button { font: inherit; font-size: 13px; font-weight: 600; color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.toast { min-height: 1.2em; }
+.chip.alum { background: var(--ok-soft); color: var(--ok); }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); align-items: center; }
+.segs .seg { font-weight: 500; font-size: 12px; color: var(--muted); background: var(--chip); border-radius: 999px; padding: 5px 11px; }
+.segs .seg[aria-pressed="true"] { color: var(--panel); background: var(--accent); font-weight: 600; }
+.segs .tally { margin-left: auto; font-family: var(--f-data); font-size: 12px; color: var(--muted); }
+.alum-item { grid-template-columns: 30px minmax(0, 1fr) auto; }
+.rank { font-family: var(--f-display); font-weight: 800; font-size: 18px; color: var(--sea); font-variant-numeric: tabular-nums; }
+.rank.none { color: var(--line); }
+.alum-item .info { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.alum-item .why { font-size: 13px; margin-top: 4px; }
+.alum-item .ctrl { flex-direction: column; align-items: end; }
+.alum-item .links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: end; }
+.alum-item input.note { width: 200px; }
+select.outreach[data-g="done"] { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+select.outreach[data-g="sent"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+select.outreach[data-g="skip"] { color: var(--muted); }
+.guide { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.tabs { display: flex; gap: 20px; padding: 0 14px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs .tab { background: none; color: var(--muted); border-radius: 0; padding: 12px 0 10px; border-bottom: 2px solid transparent; font-size: 13px; white-space: nowrap; }
+.tabs .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--sea); }
+.tips { margin: 0; padding: 12px 14px 12px 32px; display: grid; gap: 4px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+mark { background: var(--warn-soft); color: var(--warn); border-radius: 3px; padding: 0 2px; }
+.tpl-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; padding: 14px; border-bottom: 1px solid var(--line); }
+.fld { display: grid; gap: 4px; font-size: 12px; color: var(--muted); align-content: start; min-width: 0; }
+.fld.wide { grid-column: 1 / -1; }
+.fld input, .fld select, .fld textarea { width: 100%; box-sizing: border-box; }
+textarea { font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; resize: vertical; line-height: 1.5; }
+textarea:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.fld-foot { display: flex; justify-content: end; }
+button.linkbtn { background: none; color: var(--accent); padding: 0; font-size: 12px; font-weight: 600; border-bottom: 1px solid currentColor; border-radius: 0; }
+.tpl { padding: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.tpl:first-child { border-top: 0; }
+.tpl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tpl-head h3 { font-family: var(--f-display); font-size: 14px; margin: 0; }
+.tpl-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.tpl-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tpl-btns button { padding: 6px 12px; font-size: 12px; }
+.tpl-text { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 13.5px; line-height: 1.55; max-width: 76ch; overflow-wrap: anywhere; }
+.tpl-subj { font-size: 13px; }
+.tpl-subj b { font-weight: 600; }
+.cc { font-family: var(--f-data); font-size: 11px; color: var(--muted); }
+.cc.over { color: var(--bad); font-weight: 600; }
+@media (max-width: 860px) {
+  .alum-item { grid-template-columns: 30px minmax(0, 1fr); }
+  .alum-item .ctrl { grid-column: 2; align-items: start; }
+  .alum-item .links { justify-content: start; }
+  .alum-item input.note { width: 100%; }
+}
+.pkg { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: start; }
+.pkg:first-child { border-top: 0; }
+.pkg .todo { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--warn); display: grid; gap: 2px; }
+.pkg .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; align-items: center; }
+.pkg .acts button { padding: 6px 10px; font-size: 12px; }
+.pkg .acts button.ghost { background: var(--chip); color: var(--ink); }
+.pkg .lettertext { grid-column: 2 / -1; }
+.chip.due { background: var(--bad-soft); color: var(--bad); font-weight: 600; }
+.chip.pkgok { background: var(--sea-soft); color: var(--sea); }
+.pkgfoot { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+@media (max-width: 860px) { .pkg { grid-template-columns: 30px minmax(0, 1fr); } .pkg .acts { grid-column: 2; justify-content: start; } }
+.due-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px 14px; padding: 14px; border-top: 1px solid var(--line); align-items: start; }
+.due-item:first-child { border-top: 0; }
+.days { display: grid; justify-items: center; align-content: start; gap: 0; padding: 6px 0; border-radius: 8px; background: var(--chip); }
+.days b { font-family: var(--f-display); font-weight: 800; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.days span { font-family: var(--f-data); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.days.urgent { background: var(--bad-soft); } .days.urgent b, .days.urgent span { color: var(--bad); }
+.days.soon { background: var(--warn-soft); } .days.soon b, .days.soon span { color: var(--warn); }
+.due-item .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.due-item .facts b { color: var(--ink); font-weight: 600; }
+.due-item .alums { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.due-item .acts { display: flex; flex-direction: column; gap: 8px; align-items: end; }
+.due-item .acts .row2 { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; align-items: center; }
+.due-item .acts button { padding: 6px 10px; font-size: 12px; }
+.due-item .acts button.ghost { background: var(--chip); color: var(--ink); }
+.due-item .acts input.note { width: 220px; box-sizing: border-box; }
+.due-item .lettertext { grid-column: 2 / -1; min-width: 0; }
+@media (max-width: 860px) { .due-item { grid-template-columns: 54px minmax(0, 1fr); } .due-item .acts { grid-column: 1 / -1; align-items: stretch; min-width: 0; } .due-item .acts .row2 { justify-content: start; } .due-item .acts input.note { width: 100%; } .due-item .lettertext { grid-column: 1 / -1; } }
+textarea.letteredit { width: 100%; box-sizing: border-box; min-height: 320px; font-size: 13.5px; line-height: 1.55; padding: 12px 14px; background: var(--bg); }
+.letterbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.letterbar button { padding: 6px 10px; font-size: 12px; }
+.letterbar button.ghost { background: var(--chip); color: var(--ink); }
+.letterstate { font-size: 12px; color: var(--muted); }
+.letterstate.warn { color: var(--warn); font-weight: 600; }
+.chip.queued { background: var(--accent); color: var(--panel); font-weight: 600; }
+.chip.edited { background: var(--ok-soft); color: var(--ok); }
+.chip.brk { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.q-item { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: center; }
+.q-item:first-child { border-top: 0; }
+.q-item .acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; align-items: center; }
+.q-item .acts button { padding: 6px 10px; font-size: 12px; background: var(--chip); color: var(--ink); }
+@media (max-width: 860px) { .q-item { grid-template-columns: 30px minmax(0, 1fr); } .q-item .acts { grid-column: 2; justify-content: start; } }
+@media (prefers-reduced-motion: no-preference) { .bar .fill, .stack span { transition: width .4s ease; } }
+/* ---- v14: views, menu, startups, accessibility ---- */
+.wrap { gap: 26px; }
+h2 { font-size: 19px; }
+.sechead { align-items: end; }
+.sechead p { font-size: 13px; max-width: 75ch; }
+.sub { font-size: 14px; }
+.views { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); margin-top: -8px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.views ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.views a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 8px; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; border: 1px solid transparent; }
+.views a:hover { color: var(--ink); background: var(--panel); border-color: var(--line); }
+.views a[aria-current="page"] { color: var(--panel); background: var(--accent); }
+.views a:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.views .n { font-family: var(--f-data); font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--chip); color: var(--muted); font-variant-numeric: tabular-nums; }
+.views a[aria-current="page"] .n { background: rgba(255,255,255,.2); color: var(--panel); }
+.viewnote { margin: 0; font-size: 14px; color: var(--muted); max-width: 80ch; }
+.viewnote b { color: var(--ink); }
+.seg, .tab, .q-item .acts button, .pkg .acts button, .due-item .acts button, .letterbar button { min-height: 34px; }
+.seg:focus-visible, .tab:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.kpi .num { font-size: 32px; }
+.st-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.st-stats div { background: var(--panel); padding: 12px 16px; display: grid; gap: 2px; }
+.st-stats b { font-family: var(--f-display); font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.st-stats span { font-size: 12px; color: var(--muted); }
+.st-item { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 16px; padding: 16px; border-top: 1px solid var(--line); align-items: start; }
+.st-item:first-child { border-top: 0; }
+.st-fit { display: grid; justify-items: center; padding: 6px 0; border-radius: 8px; background: var(--sea-soft); }
+.st-fit b { font-family: var(--f-display); font-weight: 800; font-size: 20px; color: var(--sea); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.st-fit span { font-family: var(--f-data); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--sea); }
+.st-item .co { font-weight: 700; font-size: 16px; }
+.st-item .stage { font-size: 13px; color: var(--ink); margin-top: 4px; max-width: 75ch; }
+.st-item .facts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.st-item .facts b { color: var(--ink); font-weight: 600; }
+.st-item .acts { display: flex; flex-direction: column; gap: 8px; align-items: end; }
+.st-item .acts .row2 { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; align-items: center; }
+.st-item .acts button { padding: 6px 10px; font-size: 12px; min-height: 34px; }
+.st-item .acts button.ghost { background: var(--chip); color: var(--ink); }
+.st-item .lettertext { grid-column: 2 / -1; min-width: 0; }
+@media (max-width: 860px) { .st-item { grid-template-columns: 48px minmax(0, 1fr); } .st-item .acts { grid-column: 1 / -1; align-items: stretch; } .st-item .acts .row2 { justify-content: start; } }
+.chip.startup { background: var(--sea-soft); color: var(--sea); font-weight: 600; }
+.mgroup { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 14px; background: var(--bg); border-top: 1px solid var(--line); position: sticky; top: calc(env(safe-area-inset-top, 0px) + 58px); z-index: 2; }
+.mgroup:first-child { border-top: 0; }
+.mgroup h3 { font-family: var(--f-display); font-size: 15px; margin: 0; }
+.mgroup span { font-family: var(--f-data); font-size: 12px; color: var(--muted); }
+.pv-item .days b { font-size: 20px; }
+.chip.path { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.chip.path.med { background: var(--warn-soft); color: var(--warn); }
+.days.fresh { background: var(--ok-soft); } .days.fresh b, .days.fresh span { color: var(--ok); }
+.chip.near { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.chip.b10 { background: var(--accent); color: var(--panel); font-weight: 600; }
+.plan-brief { padding: 14px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+.plan-brief h3 { font-family: var(--f-display); font-size: 15px; margin: 0; }
+.plan-brief ol, .plan-brief ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; }
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.phase { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 2px; background: var(--bg); }
+.phase b { font-size: 13px; } .phase span { font-size: 12px; color: var(--muted); }
+.phase.now { border-color: var(--sea); background: var(--sea-soft); }
+.chip.step { background: var(--warn-soft); color: var(--warn); font-weight: 600; white-space: normal; }
+.chip.stepok { background: var(--ok-soft); color: var(--ok); font-weight: 600; white-space: normal; }
+@media (max-width: 520px) { .kpi .num { font-size: 26px; } .views a { padding: 0 11px; } }
+
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow" id="today">Summer 2027 internship search</div>
+      <h1>Summer 2027 Pipeline</h1>
+      <p class="sub">Every Summer 2027 role you're tracking, split into six views. Start with <b>Today</b>. Change a status anywhere and it saves. Re-check a posting before you apply; listings close fast.</p>
+    </div>
+    <span class="goal">Goal: 1 good offer by spring</span>
+  </header>
+
+  <div class="kpis" aria-label="Summary">
+    <div class="kpi"><span class="num" id="k-open">—</span><span class="lbl">Roles to consider</span><span class="hint" id="k-open-h">Not yet applied</span></div>
+    <div class="kpi"><span class="num" id="k-applied">—</span><span class="lbl">Applied</span><span class="hint" id="k-applied-h">Every application counts</span></div>
+    <div class="kpi"><span class="num" id="k-int">—</span><span class="lbl">Interviews and assessments</span><span class="hint" id="k-int-h">Healthy: about 1 per 10 applications</span></div>
+    <div class="kpi"><span class="num" id="k-offer">—</span><span class="lbl">Offers</span><span class="hint">One is the goal</span></div>
+    <div class="kpi"><span class="num" id="k-pm">—</span><span class="lbl">PM share of applications</span><span class="hint">Target about 40%</span></div>
+  </div>
+
+  <nav class="views" aria-label="Pipeline sections">
+    <ul>
+      <li><a href="#today" data-v="today">Today <span class="n" id="n-today"></span></a></li>
+      <li><a href="#plan" data-v="plan">Game plan <span class="n" id="n-plan"></span></a></li>
+      <li><a href="#applied" data-v="applied">Applied <span class="n" id="n-applied"></span></a></li>
+      <li><a href="#odds" data-v="odds">Best odds <span class="n" id="n-odds"></span></a></li>
+      <li><a href="#startups" data-v="startups">Startups <span class="n" id="n-startups"></span></a></li>
+      <li><a href="#newest" data-v="newest">Newest posted <span class="n" id="n-newest"></span></a></li>
+      <li><a href="#bayarea" data-v="bayarea">Bay Area <span class="n" id="n-bayarea"></span></a></li>
+      <li><a href="#posted" data-v="posted">Earliest posted <span class="n" id="n-posted"></span></a></li>
+      <li><a href="#packages" data-v="packages">Packages <span class="n" id="n-packages"></span></a></li>
+      <li><a href="#roles" data-v="roles">All roles <span class="n" id="n-roles"></span></a></li>
+      <li><a href="#alumni" data-v="alumni">Alumni <span class="n" id="n-alumni"></span></a></li>
+      <li><a href="#progress" data-v="progress">Progress</a></li>
+    </ul>
+  </nav>
+
+  <p class="viewnote" data-view="today"><b>Today:</b> what to apply to next. The Rush order ranks every open role, your apply queue lists what you picked, and Due soon shows posted deadlines.</p>
+  <p class="viewnote" data-view="plan" hidden><b>Game plan:</b> every open role in the order to apply, first to last, with the day to send each one. The order weighs your deadlines, your odds, your AI PM goal and early-posting advantage. It re-plans itself from today every time you mark a role Applied.</p>
+  <p class="viewnote" data-view="applied" hidden><b>Applied:</b> every application you've sent, how long ago, where it stands and the one thing to do next for each.</p>
+  <p class="viewnote" data-view="odds" hidden><b>Best odds:</b> every open role ranked by your estimated chance of getting an offer, highest first. Use it alongside Today: deadlines tell you what's urgent, this tells you where an application is most likely to pay off.</p>
+  <p class="viewnote" data-view="startups" hidden><b>Startups:</b> early-stage and venture-backed companies, kept apart because they hire differently: smaller teams, rolling review and more direct contact with founders.</p>
+  <p class="viewnote" data-view="newest" hidden><b>Newest posted:</b> open roles posted most recently, newest first. Applying in the first days after a posting goes up puts you near the top of the pile, before recruiters start shortlisting.</p>
+  <p class="viewnote" data-view="bayarea" hidden><b>Bay Area:</b> roles based in the San Francisco Bay Area only, grouped by area, starting with the Peninsula near Menlo. No relocation, and you can keep living where you are.</p>
+  <p class="viewnote" data-view="posted" hidden><b>Earliest posted:</b> open roles ordered by the date the employer first posted them, oldest first and grouped by month. Postings that have been up longest are the most likely to fill or close, so work from the top.</p>
+  <p class="viewnote" data-view="packages" hidden><b>Packages:</b> a tailored resume and cover letter for each role. Edit a letter, save it, then download the PDF or add the role to your apply queue.</p>
+  <p class="viewnote" data-view="roles" hidden><b>All roles:</b> every role in the tracker. Search and filter, set a status, or add a note.</p>
+  <p class="viewnote" data-view="alumni" hidden><b>Alumni:</b> Menlo alumni at your target companies or in product roles, plus message templates. You send every message yourself.</p>
+  <p class="viewnote" data-view="progress" hidden><b>Progress:</b> where your applications stand and how your mix of PM and analyst roles looks.</p>
+
+  <section id="odds-top-sec" data-view="today">
+    <div class="sechead"><h2>Highest chance of getting accepted</h2><p>Your 10 open roles with the best estimated offer chance. <a class="open" href="#odds">See all 185, ranked</a></p></div>
+    <div class="panel list" id="odds-top"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section id="rush-sec" data-view="today">
+    <div class="sechead"><h2>Rush order</h2><p>Every open role, ranked for your applying push: deadline first, then priority tier, then fit. PM and AI product roles get a small boost, and so do roles with a package ready. Applied roles drop off as you set their status.</p></div>
+    <div class="panel">
+      <div class="segs" role="group" aria-label="How many to show">
+        <button class="seg rseg" data-r="week" aria-pressed="true">This week (top 15)</button>
+        <button class="seg rseg" data-r="next" aria-pressed="false">Next week (16-35)</button>
+        <button class="seg rseg" data-r="all" aria-pressed="false">Full list</button>
+        <button class="seg rseg" data-r="check" aria-pressed="false">Check first</button>
+        <span class="tally" id="rush-tally"></span>
+      </div>
+      <div class="list" id="rush"><div class="empty">Loading…</div></div>
+      <div class="pkgfoot">About 3 a day gets you through the top 15 this week. "Check first" holds roles flagged as possibly closed, not a summer role, or likely not eligible: confirm those before spending time on them.</div>
+    </div>
+  </section>
+
+  <section id="queue-sec" data-view="today">
+    <div class="sechead"><h2>Apply queue</h2><p>Roles you picked to apply to next, soonest deadline first. When you're ready, tell Claude: "Apply to my queue."</p></div>
+    <div class="panel">
+      <div class="list" id="queue"><div class="empty">Loading…</div></div>
+      <div class="pkgfoot">Add roles with the "Add to apply queue" button on any package. Fill every [bracket] in the letter and click Save letter first; Cover letter PDF always uses your saved edits, and Claude uses them when applying.</div>
+    </div>
+  </section>
+
+  <section id="plan-sec" data-view="plan" hidden>
+    <div class="sechead"><h2>Your application game plan</h2><p>Every open role, first to last, with a send date. Apply in this order; when you mark a role Applied, everything after it moves up.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="plan-stats"></div>
+      <div class="plan-brief" id="plan-brief"></div>
+      <div class="segs" role="group" aria-label="Show plan">
+        <button class="seg plseg" data-pl="week" aria-pressed="true">Next 7 days</button>
+        <button class="seg plseg" data-pl="month" aria-pressed="false">Next 30 days</button>
+        <button class="seg plseg" data-pl="all" aria-pressed="false">Full plan, first to last</button>
+        <span class="tally" id="plan-tally"></span>
+      </div>
+      <div class="list" id="plan"><div class="empty">Loading…</div></div>
+      <div class="pkgfoot">Send dates assume about 4 applications a day this week (Thanksgiving off), then 3 a weekday (1 on weekends) through mid-December, a pause for MAG26 on December 18 to 21, and 3 a day over the holidays (not December 24, 25, 31 or January 1). Odds and fit are estimates. Confirm any role marked "Check first" before you spend time on it.</div>
+    </div>
+  </section>
+
+  <section id="applied-sec" data-view="applied" hidden>
+    <div class="sechead"><h2>Internships you've applied to</h2><p>Newest first. "Next step" tells you what to do and when. Change a status here when you hear back.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="applied-stats"></div>
+      <div class="list" id="appliedlist"><div class="empty">Loading…</div></div>
+      <div class="pkgfoot">Dates marked "≈" are when the status last changed on this dashboard, close to but not always the day you applied. From now on, setting a role to Applied records the exact date.</div>
+    </div>
+  </section>
+
+  <section id="odds-sec" data-view="odds" hidden>
+    <div class="sechead"><h2>Highest chance of getting accepted</h2><p>All open roles, highest estimated offer chance first. The estimate starts from each role's interview-odds range and is adjusted for your fit, how selective the company is, stretch requirements, Bay Area location, startups, posting age and Menlo alumni.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="odds-stats"></div>
+      <div class="segs" role="group" aria-label="Show roles by odds">
+        <button class="seg oseg" data-o="all" aria-pressed="true">All open roles</button>
+        <button class="seg oseg" data-o="pm" aria-pressed="false">PM and AI product</button>
+        <button class="seg oseg" data-o="bay" aria-pressed="false">Bay Area</button>
+        <button class="seg oseg" data-o="startup" aria-pressed="false">Startups</button>
+        <span class="tally" id="odds-tally"></span>
+      </div>
+      <div class="list" id="odds"><div class="empty">Loading…</div></div>
+      <div class="pkgfoot">These are estimates, not published rates. Most internships make an offer to a few percent of applicants or fewer, so even the top of this list is far from certain: apply widely. A referral or an early application can raise any role's odds a lot.</div>
+    </div>
+  </section>
+
+  <section id="startup-sec" data-view="startups" hidden>
+    <div class="sechead"><h2>Startups</h2><p>Open roles at startups, best fit first. Postings re-checked November 19, 2026. Confirm the term on any card that says it isn't stated.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="st-stats"></div>
+      <div class="segs" role="group" aria-label="Show startups">
+        <button class="seg sseg" data-s="open" aria-pressed="true">Open roles</button>
+        <button class="seg sseg" data-s="ready" aria-pressed="false">Package ready</button>
+        <button class="seg sseg" data-s="pm" aria-pressed="false">Product roles</button>
+        <button class="seg sseg" data-s="all" aria-pressed="false">Everything, incl. applied</button>
+        <span class="tally" id="st-tally"></span>
+      </div>
+      <div class="list" id="startups"><div class="empty">Loading startups…</div></div>
+      <div class="pkgfoot">A role counts as a startup when it's marked that way in the tracker (Hermes's startup batches) or the company is a known venture-backed startup. Startups often fill roles as they go, so apply early.</div>
+    </div>
+  </section>
+
+  <section id="newest-sec" data-view="newest" hidden>
+    <div class="sechead"><h2>Newest posted</h2><p>Open roles by the date the employer posted them, newest first. Green means posted in the last 7 days: apply to those first.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="nw-stats"></div>
+      <div class="segs" role="group" aria-label="Show newest postings">
+        <button class="seg nwseg" data-nw="open" aria-pressed="true">All open roles</button>
+        <button class="seg nwseg" data-nw="path" aria-pressed="false">AI PM path analytics</button>
+        <button class="seg nwseg" data-nw="pm" aria-pressed="false">PM and AI product</button>
+        <button class="seg nwseg" data-nw="undated" aria-pressed="false">No posting date</button>
+        <span class="tally" id="nw-tally"></span>
+      </div>
+      <div class="list" id="newest"><div class="empty">Loading posting dates…</div></div>
+      <div class="pkgfoot">Posting dates come from employers' job boards or job listings. "No posting date" lists roles whose date isn't known yet, newest added to your tracker first; ask Claude to look up their dates.</div>
+    </div>
+  </section>
+
+  <section id="bay-sec" data-view="bayarea" hidden>
+    <div class="sechead"><h2>Bay Area internships</h2><p>Roles located in the San Francisco Bay Area, grouped by area. Within each area, best tier and fit first.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="bay-stats"></div>
+      <div class="segs" role="group" aria-label="Show Bay Area roles">
+        <button class="seg bayseg" data-b="open" aria-pressed="true">Open roles</button>
+        <button class="seg bayseg" data-b="ready" aria-pressed="false">Package ready</button>
+        <button class="seg bayseg" data-b="pm" aria-pressed="false">PM and AI product</button>
+        <button class="seg bayseg" data-b="all" aria-pressed="false">Everything, incl. applied</button>
+        <span class="tally" id="bay-tally"></span>
+      </div>
+      <div class="list" id="bayarea"><div class="empty">Loading Bay Area roles…</div></div>
+      <div class="pkgfoot">A role counts when its location names a Bay Area city or the tracker marks it Bay Area. "Other cities too" means the posting lists more locations; pick the Bay Area one when you apply.</div>
+    </div>
+  </section>
+
+  <section id="posted-sec" data-view="posted" hidden>
+    <div class="sechead"><h2>Earliest posted</h2><p>Oldest posting first. Dates come from the employer's job board or the job listing; roles with no known date are counted below the list.</p></div>
+    <div class="panel">
+      <div class="st-stats" id="pv-stats"></div>
+      <div class="segs" role="group" aria-label="Show postings">
+        <button class="seg pvseg" data-pv="path" aria-pressed="true">AI PM path analytics</button>
+        <button class="seg pvseg" data-pv="open" aria-pressed="false">All open roles</button>
+        <button class="seg pvseg" data-pv="all" aria-pressed="false">Everything, incl. applied</button>
+        <span class="tally" id="pv-tally"></span>
+      </div>
+      <div class="list" id="posted"><div class="empty">Loading posting dates…</div></div>
+      <div class="pkgfoot" id="pv-foot">"AI PM path" marks analytics roles that touch AI tools, product teams or product metrics: the best stepping stones toward AI product management. Re-check a posting before you apply.</div>
+    </div>
+  </section>
+
+  <section id="due-sec" data-view="today">
+    <div class="sechead"><h2>Due soon</h2><p>Open roles with a posted deadline, soonest first. Everything you need to apply is on each card.</p></div>
+    <div class="panel">
+      <div class="segs" role="group" aria-label="Deadline window">
+        <button class="seg dseg" data-d="14" aria-pressed="false">Next 2 weeks</button>
+        <button class="seg dseg" data-d="30" aria-pressed="true">Next 30 days</button>
+        <button class="seg dseg" data-d="all" aria-pressed="false">All upcoming</button>
+        <span class="tally" id="due-tally"></span>
+      </div>
+      <div class="list" id="duesoon"><div class="empty">Loading deadlines…</div></div>
+      <div class="pkgfoot">Most roles without a posted deadline review applications as they arrive, so they aren't listed here; apply to those early too. Re-check each posting before you apply.</div>
+    </div>
+  </section>
+
+  <div class="cols" data-view="roles" hidden>
+    <section>
+      <div class="sechead"><h2>Apply next</h2><p>Best fit first, among roles you have not applied to</p></div>
+      <div class="panel list" id="next"><div class="empty">Loading your roles…</div></div>
+    </section>
+    <section>
+      <div class="sechead"><h2>Just added</h2><p id="search-sub">New roles from the every-3-days search</p></div>
+      <div class="panel list" id="added"><div class="empty">Loading…</div></div>
+      <div class="sechead"><h2>Needs your attention</h2><p id="att-sub">Closed postings and off-cycle terms</p></div>
+      <div class="panel list" id="attention"><div class="empty">Loading…</div></div>
+      <div class="sechead"><h2>Dated deadlines</h2></div>
+      <div class="panel list" id="deadlines"><div class="empty">Loading…</div></div>
+    </section>
+  </div>
+
+  <section id="pkg-sec" data-view="packages" hidden>
+    <div class="sechead"><h2>Application packages</h2><p>A tailored resume and cover letter for each role, built from your base resume (November 13–23, 2026; every open role has one). Click Edit letter to change a cover letter and Save it; Claude uses your saved version when you apply.</p></div>
+    <div class="panel">
+      <div class="segs" role="group" aria-label="Show packages">
+        <button class="seg pseg" data-p="due" aria-pressed="true">Due in the next 3 weeks</button>
+        <button class="seg pseg" data-p="top" aria-pressed="false">Top 20</button>
+        <button class="seg pseg" data-p="all" aria-pressed="false">All packages</button>
+        <span class="tally" id="pkg-tally"></span>
+      </div>
+      <div class="list" id="pkgs"><div class="empty">Loading packages…</div></div>
+      <div class="pkgfoot">Downloads are PDFs. Edit a letter, click Save letter, and Cover letter PDF uses your version. PDF and Word copies are also in your Obsidian vault under Projects/Internship Search 2027/applications, one folder per role. Anything in [brackets] must be filled in or deleted before you send. Statuses stay yours to set.</div>
+    </div>
+  </section>
+
+  <div class="cols" data-view="progress" hidden>
+    <section>
+      <div class="sechead"><h2>Pipeline by stage</h2><p>All tracked roles</p></div>
+      <div class="panel bars" id="stages"></div>
+    </section>
+    <section>
+      <div class="sechead"><h2>Role mix</h2><p>PM roles vs everything else</p></div>
+      <div class="panel mix" id="mix"></div>
+    </section>
+  </div>
+
+  <section id="alumni-sec" data-view="alumni" hidden>
+    <div class="sechead"><h2>Menlo alumni</h2><p>Menlo College alumni at companies on your list, or working in product. Found on public pages on November 11, 2026. You send every message yourself.</p></div>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="Menlo alumni views">
+        <button class="tab" role="tab" id="tabbtn-list" aria-controls="tab-list" aria-selected="true">Alumni</button>
+        <button class="tab" role="tab" id="tabbtn-tpl" aria-controls="tab-tpl" aria-selected="false">Email &amp; LinkedIn template</button>
+      </div>
+      <div id="tab-tpl" role="tabpanel" aria-labelledby="tabbtn-tpl" hidden>
+        <ul class="tips">
+          <li>Pick an alum to fill in their name, company and title, or leave it on "Anyone" for the blank master.</li>
+          <li>Write one true, specific line about them. Anything still <mark>[in brackets]</mark> must be filled in or deleted before you send.</li>
+          <li>Ask for advice, not a job or a referral. Send one follow-up after 7 days, then stop.</li>
+          <li>After the tournament on December 19–20, update the "About me" box with what actually happened.</li>
+        </ul>
+        <div class="tpl-form">
+          <label class="fld">Writing to<select id="t-who"><option value="">Anyone (blank master)</option></select></label>
+          <label class="fld">Their first name<input type="text" id="t-first" placeholder="First name"></label>
+          <label class="fld">Their company<input type="text" id="t-co" placeholder="Company"></label>
+          <label class="fld">Their title<input type="text" id="t-title" placeholder="Title"></label>
+          <label class="fld">How you found them<select id="t-found">
+            <option>the Menlo College alumni network on LinkedIn</option>
+            <option>Menlo Career Services</option>
+            <option>your public profile</option>
+          </select></label>
+          <label class="fld">Role you're applying to there<select id="t-role"><option value="">None</option></select></label>
+          <label class="fld wide">One specific line about them<input type="text" id="t-personal" placeholder="e.g. Your move from product analyst to APM is the path I'm hoping to take."></label>
+          <label class="fld">Your phone (saved on this device)<input type="text" id="t-phone" placeholder="Phone"></label>
+          <label class="fld">Your LinkedIn URL (saved on this device)<input type="text" id="t-li" placeholder="linkedin.com/in/…"></label>
+          <label class="fld wide">About me (what makes you stand out; edit it and it's saved on this device)<textarea id="t-about" rows="4"></textarea>
+            <span class="fld-foot"><button type="button" class="linkbtn" id="t-about-reset">Reset to the master version</button></span></label>
+        </div>
+        <div id="tpls"></div>
+      </div>
+      <div id="tab-list" role="tabpanel" aria-labelledby="tabbtn-list">
+      <div class="segs" role="group" aria-label="Show alumni">
+        <button class="seg" data-f="first" aria-pressed="true">Contact first</button>
+        <button class="seg" data-f="co" aria-pressed="false">At your companies</button>
+        <button class="seg" data-f="pm" aria-pressed="false">In product roles</button>
+        <button class="seg" data-f="all" aria-pressed="false">Everyone</button>
+        <span class="tally" id="alum-tally"></span>
+      </div>
+      <div class="list" id="alumni"><div class="empty">Loading alumni…</div></div>
+      <div class="guide">None found yet at Coinbase, T-Mobile, enGen or ByteDance. The LinkedIn Alumni tab on Menlo College's page (filter by company and "Product Management") and Career Services (careerservices@menlo.edu) can find people a web search can't. Tell Claude who you find and they'll be added here.</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-view="roles" hidden>
+    <div class="sechead"><h2>All roles</h2><span class="count" id="count"></span></div>
+    <div class="panel">
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search company or role" aria-label="Search company or role">
+        <select id="f-type" aria-label="Role type"><option value="">All role types</option></select>
+        <select id="f-tier" aria-label="Tier"><option value="">All tiers</option><option value="A">A: apply now</option><option value="B">B: apply if time</option><option value="L">Leads</option><option value="C">C: low priority</option></select>
+        <select id="f-mode" aria-label="Work mode"><option value="">Any work mode</option></select>
+        <select id="f-status" aria-label="Status"><option value="">Any status</option><option value="todo">Not applied yet</option><option value="applied">Applied or further</option><option value="closed">Closed, rejected or withdrawn</option></select>
+      </div>
+      <div class="row head" aria-hidden="true"><span>ID</span><span>Role</span><span>Mode</span><span>Fit</span><span>Status</span><span>Your note</span><span></span></div>
+      <div id="rows"><div class="empty">Loading your roles…</div></div>
+    </div>
+  </section>
+
+  <section id="removed-sec" data-view="roles" hidden>
+    <div class="sechead"><h2>Removed roles</h2><p>Taken off every view on November 23, 2026: the posting closed, or the role needs something you don't have (a master's or MBA, a 2028 graduation, an engineering degree, a non-summer term) or is over a company's application limit. Restore any you still want.</p><span class="count" id="removed-tally"></span></div>
+    <div class="panel list" id="removed"><div class="empty">Loading…</div></div>
+  </section>
+
+  <footer>
+    <span id="foot">Roles come from your tracker (v7), live checks on November 8, 2026, and the every-3-days search. Application packages built November 13–18, 2026. Alumni come from public web pages checked November 11, 2026. Fit scores and tiers are subjective estimates.</span>
+    <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="toast" id="toast" role="status"></span><button id="export" hidden>Export to CSV</button></span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="demo-shim.js"></script>
+<script>
+(function () {
+  const STATUSES = ["Researching","Verified open","Shortlisted","Approved to apply","Materials in progress","Networking / outreach","Applied","Online assessment","Interviewing","Offer","Rejected","Withdrawn","Closed / expired"];
+  const PRE = new Set(STATUSES.slice(0, 6));
+  const group = s => s === "Offer" ? "offer" : ["Applied","Online assessment","Interviewing"].includes(s) ? "applied" : ["Rejected","Withdrawn","Closed / expired"].includes(s) ? "closed" : "pre";
+  const everApplied = s => ["Applied","Online assessment","Interviewing","Offer","Rejected"].includes(s);
+  const TYPES = ["PM / APM","AI product & strategy","Ops & program","Analyst","Data science"];
+  const TYPE_COLOR = { "PM / APM": "var(--sea)", "AI product & strategy": "var(--accent)", "Ops & program": "var(--warn)", "Analyst": "var(--muted)", "Data science": "var(--bad)" };
+  const tierKey = t => (t || "").startsWith("A") ? "A" : (t || "").startsWith("B") ? "B" : /lead/i.test(t || "") ? "L" : "C";
+  const tierRank = t => ({A: 0, B: 1, L: 2, C: 3})[tierKey(t)];
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  const now = new Date();
+  const todayISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const soonISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000 + 21 * 864e5).toISOString().slice(0, 10);
+  const weekAgoISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000 - 7 * 864e5).toISOString().slice(0, 10);
+  const isNew = r => !!r.addedOn && r.addedOn >= weekAgoISO;
+  $("today").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+
+  let roles = [];          // [{key, ...doc}] (removed roles are kept apart in `removed`)
+  let removed = [];        // roles Claude removed as closed or not a fit; restorable
+  let db = null, canWrite = true;
+  const pending = new Map(); // key -> latest value awaiting write, one write at a time per doc
+  const busy = new Set();
+
+  function toast(msg) { $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => { $("toast").textContent = ""; }, 4000); }
+
+  // path is "roles/<id>" or "alumni/<id>"
+  async function write(path, patch) {
+    if (!db || !canWrite) return;
+    const key = path;
+    const cur = pending.get(key) || {};
+    pending.set(key, Object.assign(cur, patch));
+    if (busy.has(key)) return;
+    busy.add(key);
+    try {
+      while (pending.has(key)) {
+        const p = pending.get(key); pending.delete(key);
+        p.updatedAt = new Date().toISOString();
+        try { await db.doc(path).update(p); toast("Saved"); }
+        catch (e) {
+          if (e && e.code === "invalid_argument") { canWrite = false; toast("This view can't save changes."); render(); }
+          else toast("Couldn't save. Check your connection and try again.");
+          pending.clear(); break;
+        }
+      }
+    } finally { busy.delete(key); }
+  }
+
+  function statusSelect(r) {
+    const s = el("select", "status"); s.id = "st-" + r.key; s.setAttribute("aria-label", "Status for " + r.company + " " + r.title);
+    for (const v of STATUSES) { const o = el("option", null, v); o.value = v; if (v === r.status) o.selected = true; s.appendChild(o); }
+    s.dataset.g = group(r.status); s.disabled = !db || !canWrite;
+    s.addEventListener("change", () => {
+      s.dataset.g = group(s.value); r.status = s.value;
+      const patch = { status: s.value };
+      if (s.value === "Applied" && !r.appliedOn) { r.appliedOn = todayISO; patch.appliedOn = todayISO; }
+      write("roles/" + r.key, patch); render();
+    });
+    return s;
+  }
+  function openLink(r) {
+    if (!r.url) return el("span", "chip", "No link");
+    const a = el("a", "open", "Posting"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; return a;
+  }
+  function chips(r, opts) {
+    const m = el("div", "meta");
+    const t = tierKey(r.tier);
+    if (isNew(r)) m.appendChild(el("span", "chip pm", "New " + r.addedOn.slice(5)));
+    m.appendChild(el("span", "chip" + (t === "A" ? " tierA" : t === "B" ? " tierB" : ""), t === "L" ? "Lead" : "Tier " + t));
+    m.appendChild(el("span", "chip" + (r.type === "PM / APM" ? " pm" : ""), r.type));
+    if (isStartup(r)) m.appendChild(el("span", "chip startup", "Startup"));
+    if (r.mode) m.appendChild(el("span", "chip", r.mode));
+    m.appendChild(el("span", "fit", "Fit " + Number(r.fit).toFixed(1)));
+    const na = alumniAt(r.company).length;
+    if (na) m.appendChild(el("span", "chip alum", na + (na === 1 ? " Menlo alum" : " Menlo alumni")));
+    if (r.pkgBuilt) m.appendChild(el("span", "chip pkgok", "Package ready"));
+    if (opts && opts.flag && r.flag) m.appendChild(el("span", "chip flag", r.flag));
+    return m;
+  }
+
+  // ---- Menlo alumni ----
+  const OUTREACH = ["Not contacted", "Connection sent", "Messaged", "Replied", "Call booked", "Thanked", "Skip for now"];
+  const ogroup = s => ["Replied", "Call booked", "Thanked"].includes(s) ? "done" : ["Connection sent", "Messaged"].includes(s) ? "sent" : s === "Skip for now" ? "skip" : "";
+  let alumni = [];
+  let alumFilter = "first";
+  try { alumFilter = localStorage.getItem("alumFilter") || "first"; if (!["first","co","pm","all"].includes(alumFilter)) alumFilter = "first"; } catch (e) {}
+  const alumniAt = co => co ? alumni.filter(a => a.companyKey && a.companyKey === co) : [];
+  const rolesAt = co => roles.filter(r => r.company === co && group(r.status) !== "closed");
+
+  function renderAlumni() {
+    for (const b of document.querySelectorAll(".seg[data-f]")) b.setAttribute("aria-pressed", String(b.dataset.f === alumFilter));
+    const box = $("alumni");
+    if (!alumni.length) return;
+    const pick = { first: a => a.priority, co: a => a.companyKey, pm: a => a.pm, all: () => true }[alumFilter] || (() => true);
+    const list = alumni.filter(pick).sort((a, b) =>
+      alumFilter === "first" ? a.priority - b.priority :
+      alumFilter === "co" ? (a.companyKey.localeCompare(b.companyKey) || (a.priority || 99) - (b.priority || 99) || a.order - b.order) :
+      ((a.priority || 99) - (b.priority || 99) || a.order - b.order));
+    const reached = alumni.filter(a => a.outreach && a.outreach !== "Not contacted" && a.outreach !== "Skip for now").length;
+    $("alum-tally").textContent = list.length + " shown · " + reached + " of " + alumni.length + " contacted";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "Nobody here yet.")); return; }
+    for (const a of list) {
+      const it = el("div", "item alum-item");
+      it.appendChild(el("span", "rank" + (a.priority ? "" : " none"), a.priority ? a.priority : "·"));
+      const left = el("div");
+      const top = el("div"); top.appendChild(el("span", "co", a.name));
+      const line = [a.title, a.company].filter(Boolean).join(" · ");
+      if (line) { top.appendChild(document.createTextNode(" · ")); top.appendChild(el("span", "ti", line)); }
+      left.appendChild(top);
+      const m = el("div", "meta");
+      if (a.companyKey) {
+        const n = rolesAt(a.companyKey).length;
+        m.appendChild(el("span", "chip alum", n ? n + (n === 1 ? " open role" : " open roles") + " at " + a.companyKey : a.companyKey + " is on your list"));
+      }
+      if (a.pm) m.appendChild(el("span", "chip pm", "Product"));
+      m.appendChild(el("span", "chip" + (a.confidence === "High" ? " tierA" : a.confidence === "Medium" ? " tierB" : " flag"), a.confidence + " confidence"));
+      if (a.email) m.appendChild(el("span", "chip", "Public email"));
+      left.appendChild(m);
+      if (a.why) left.appendChild(el("div", "why", a.why));
+      if (a.info) left.appendChild(el("div", "info", a.info));
+      it.appendChild(left);
+      const right = el("div", "ctrl");
+      const links = el("div", "links");
+      if (a.linkedin) { const l = el("a", "open", "LinkedIn"); l.href = a.linkedin; l.target = "_blank"; l.rel = "noopener"; links.appendChild(l); }
+      if (a.email) { const l = el("a", "open", "Email"); l.href = "mailto:" + a.email; l.title = a.email; links.appendChild(l); }
+      else if (a.source) { const l = el("a", "open", "Source"); l.href = a.source; l.target = "_blank"; l.rel = "noopener"; links.appendChild(l); }
+      const dm = el("button", "linkbtn", "Draft message"); dm.type = "button";
+      dm.addEventListener("click", () => { pickAlum(a.key); showTab("tpl"); $("alumni-sec").scrollIntoView({ block: "start" }); });
+      links.appendChild(dm);
+      right.appendChild(links);
+      const s = el("select", "status outreach"); s.id = "ast-" + a.key; s.setAttribute("aria-label", "Outreach status for " + a.name);
+      for (const v of OUTREACH) { const o = el("option", null, v); o.value = v; if (v === (a.outreach || "Not contacted")) o.selected = true; s.appendChild(o); }
+      s.dataset.g = ogroup(a.outreach); s.disabled = !db || !canWrite;
+      s.addEventListener("change", () => { a.outreach = s.value; s.dataset.g = ogroup(s.value); write("alumni/" + a.key, { outreach: s.value }); renderAlumni(); });
+      right.appendChild(s);
+      const n = el("input", "note"); n.type = "text"; n.id = "anote-" + a.key; n.placeholder = "Add a note"; n.value = a.note || "";
+      n.setAttribute("aria-label", "Note for " + a.name); n.disabled = !db || !canWrite;
+      n.addEventListener("change", () => { a.note = n.value; write("alumni/" + a.key, { note: n.value }); });
+      right.appendChild(n);
+      it.appendChild(right);
+      box.appendChild(it);
+    }
+  }
+  for (const b of document.querySelectorAll(".seg[data-f]")) b.addEventListener("click", () => {
+    alumFilter = b.dataset.f; try { localStorage.setItem("alumFilter", alumFilter); } catch (e) {}
+    renderAlumni();
+  });
+
+  // ---- Alumni tabs ----
+  function showTab(which) {
+    for (const [k, btn, panel] of [["list", "tabbtn-list", "tab-list"], ["tpl", "tabbtn-tpl", "tab-tpl"]]) {
+      $(btn).setAttribute("aria-selected", String(k === which)); $(panel).hidden = k !== which;
+    }
+    try { localStorage.setItem("alumTab", which); } catch (e) {}
+  }
+  $("tabbtn-list").addEventListener("click", () => showTab("list"));
+  $("tabbtn-tpl").addEventListener("click", () => showTab("tpl"));
+  try { if (localStorage.getItem("alumTab") === "tpl") showTab("tpl"); } catch (e) {}
+
+  // ---- Outreach master template ----
+  // Every fact here comes from Gavin's resume and LinkedIn text. Unknowns stay in [brackets].
+  const ABOUT_MASTER = "A little about me: I'm from Guam, where I captained the U17 national soccer team, and I now play Division 2 soccer at Menlo. I'm also an FAA-licensed private pilot. Right now I'm building a 3v3 soccer tournament on Guam for this December: I pitched local businesses and secured 4 sponsors so far, and I run the budget, registration and scheduling. It's the closest thing I've done to shipping a product. In class I work in SQL, Python, Tableau and Power BI.";
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  $("t-about").value = store.get("tplAbout") || ABOUT_MASTER;
+  $("t-phone").value = store.get("tplPhone") || "";
+  $("t-li").value = store.get("tplLinkedIn") || "";
+  $("t-about").addEventListener("input", () => { store.set("tplAbout", $("t-about").value); renderTemplates(); });
+  $("t-phone").addEventListener("input", () => { store.set("tplPhone", $("t-phone").value); renderTemplates(); });
+  $("t-li").addEventListener("input", () => { store.set("tplLinkedIn", $("t-li").value); renderTemplates(); });
+  $("t-about-reset").addEventListener("click", () => { $("t-about").value = ABOUT_MASTER; store.set("tplAbout", ABOUT_MASTER); renderTemplates(); });
+  for (const id of ["t-first", "t-co", "t-title", "t-personal", "t-found", "t-role"]) $(id).addEventListener("input", renderTemplates);
+  $("t-who").addEventListener("change", () => pickAlum($("t-who").value));
+
+  function fillWho() {
+    const sel = $("t-who"), cur = sel.value;
+    sel.replaceChildren(Object.assign(el("option", null, "Anyone (blank master)"), { value: "" }));
+    const sorted = alumni.slice().sort((a, b) => (a.priority || 99) - (b.priority || 99) || a.order - b.order);
+    for (const a of sorted) {
+      const o = el("option", null, (a.priority ? a.priority + ". " : "") + a.name + (a.company ? " · " + a.company : ""));
+      o.value = a.key; sel.appendChild(o);
+    }
+    sel.value = cur;
+  }
+  function fillRoles(co) {
+    const sel = $("t-role"); sel.replaceChildren(Object.assign(el("option", null, "None"), { value: "" }));
+    for (const r of (co ? rolesAt(co) : [])) { const o = el("option", null, r.title); o.value = r.title; sel.appendChild(o); }
+  }
+  function pickAlum(key) {
+    const a = alumni.find(x => x.key === key);
+    $("t-who").value = a ? a.key : "";
+    $("t-first").value = a ? a.name.split(" ")[0] : "";
+    $("t-co").value = a ? a.company : "";
+    $("t-title").value = a && a.title && !/not shown/i.test(a.title) ? a.title : "";
+    $("t-personal").value = "";
+    fillRoles(a && a.companyKey);
+    renderTemplates();
+  }
+
+  const sentence = s => s && !/[.!?]$/.test(s) ? s + "." : s;
+  function texts() {
+    const v = id => $(id).value.trim();
+    const picked = !!$("t-who").value;
+    const first = v("t-first") || "[First name]";
+    const co = v("t-co"), title = v("t-title");
+    const coB = co || "[Company]";
+    const roleAt = title && co ? title + " at " + co : title || (co ? "your role at " + co : "[their title] at [Company]");
+    const journey = co ? "to " + co : picked ? "into product" : "to [Company]";
+    const personal = sentence(v("t-personal")) || "[One specific thing about their work, team or path that caught your attention.]";
+    const role = v("t-role").replace(/\s*[(\-–,]?\s*summer\s*2027\s*\)?/ig, "").trim();
+    const roleLine = role ? "I'm planning to apply for the " + role + " role at " + coB + " for Summer 2027, so anything you can share about the team or what they look for would help a lot.\n\n" : "";
+    const about = v("t-about") || ABOUT_MASTER;
+    const phone = v("t-phone") || "[phone]", li = v("t-li") || "[your LinkedIn URL]";
+    return [
+      { h: "LinkedIn connection request", p: "Free LinkedIn accounts allow about 200 characters in a connection note.", limit: 200,
+        body: "Hi " + first + ", I'm a Menlo College AI & Analytics student from Guam, working toward AI product management. I'd love to hear how you got from Menlo " + journey + ". Go Oaks! – Gavin" },
+      { h: "LinkedIn message (after they accept)", p: "Send this once they accept your connection.",
+        body: "Hi " + first + ", thanks for connecting.\n\nI'm an AI & Analytics student at Menlo College, graduating in December 2027, and I'm working toward a career in AI product management. I saw that you're " + roleAt + ". " + personal + "\n\n" + roleLine + about + "\n\nWould you have 15 minutes in the next couple of weeks for a quick call? I'd like to ask how you got started and what you'd do in my position. I can work around your schedule.\n\nThanks either way,\nGavin" },
+      { h: "Email", p: "For anyone with a published email, or one Career Services gives you.",
+        subject: co ? "Menlo College student hoping to learn about product at " + co : picked ? "Menlo College student hoping to learn about your path into product" : "Menlo College student hoping to learn about product at [Company]",
+        body: "Hi " + first + ",\n\nMy name is Gavin Baker. I'm an AI & Analytics student at Menlo College, graduating in December 2027, and I found you through " + $("t-found").value + ".\n\nI'm working toward a career in AI product management, and your path from Menlo to " + roleAt + " is close to where I'm hoping to go. " + personal + "\n\n" + roleLine + about + "\n\nWould you be open to a 15-minute call sometime in the next two weeks? I'd like to ask how you got your start and what you'd focus on if you were in my position. I'm glad to work around your schedule.\n\nThank you for your time.\n\nGavin Baker\nMenlo College, AI & Analytics, Class of 2027\n" + phone + " · " + li },
+      { h: "Follow-up (7 days later, once)", p: "Only if they haven't replied. Then stop.",
+        body: "Hi " + first + ", I know you're busy, so I wanted to bump this once. If a call doesn't work, I'd be grateful for even a line or two on what helped you most starting out. Thanks again. – Gavin" },
+      { h: "Thank-you (same day as the call)", p: "Name one thing they said and what you'll do with it.",
+        body: "Hi " + first + ", thank you for the time today. [One specific thing they said that you'll act on.] I'll [the next step you told them you'd take]. I appreciate it.\n\nGavin" }
+    ];
+  }
+  function marked(text) {
+    const f = document.createDocumentFragment();
+    for (const part of text.split(/(\[[^\]]+\])/)) {
+      if (!part) continue;
+      f.appendChild(/^\[[^\]]+\]$/.test(part) ? el("mark", null, part) : document.createTextNode(part));
+    }
+    return f;
+  }
+  async function copyText(text, btn, label) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    if (!ok) {
+      const ta = el("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    }
+    if (!ok) { toast("Couldn't copy here. Select the text and copy it yourself."); return; }
+    btn.textContent = "Copied"; setTimeout(() => { btn.textContent = label; }, 1500);
+    toast(/\[[^\]]+\]/.test(text) ? "Copied. Fill in the [brackets] before you send." : "Copied.");
+  }
+  function renderTemplates() {
+    const box = $("tpls"); box.replaceChildren();
+    for (const t of texts()) {
+      const card = el("div", "tpl");
+      const head = el("div", "tpl-head");
+      const hl = el("div"); hl.appendChild(el("h3", null, t.h)); hl.appendChild(el("p", null, t.p)); head.appendChild(hl);
+      const btns = el("div", "tpl-btns");
+      if (t.limit) { const n = t.body.length; btns.appendChild(el("span", "cc" + (n > t.limit ? " over" : ""), n + " / " + t.limit)); }
+      if (t.subject) { const bs = el("button", null, "Copy subject"); bs.type = "button"; bs.addEventListener("click", () => copyText(t.subject, bs, "Copy subject")); btns.appendChild(bs); }
+      const b = el("button", null, t.subject ? "Copy body" : "Copy"); b.type = "button"; const lbl = b.textContent;
+      b.addEventListener("click", () => copyText(t.body, b, lbl)); btns.appendChild(b);
+      head.appendChild(btns); card.appendChild(head);
+      if (t.subject) { const s = el("div", "tpl-subj"); s.appendChild(el("b", null, "Subject: ")); s.appendChild(marked(t.subject)); card.appendChild(s); }
+      const body = el("div", "tpl-text"); body.appendChild(marked(t.body)); card.appendChild(body);
+      box.appendChild(card);
+    }
+  }
+  renderTemplates();
+
+  function itemRow(r, opts) {
+    const it = el("div", "item");
+    const left = el("div");
+    const top = el("div"); top.appendChild(el("span", "co", r.company)); top.appendChild(document.createTextNode(" · ")); top.appendChild(el("span", "ti", r.title));
+    left.appendChild(top); left.appendChild(chips(r, opts));
+    if (opts && opts.next && r.nextAction) left.appendChild(el("div", "next", "Next: " + r.nextAction));
+    if (opts && opts.deadline) left.appendChild(el("div", "next", "Deadline: " + r.deadlineDate));
+    const right = el("div", "ctrl"); right.appendChild(openLink(r)); right.appendChild(statusSelect(r));
+    it.appendChild(left); it.appendChild(right); return it;
+  }
+  function fillList(id, items, emptyText, opts) {
+    const box = $(id); box.replaceChildren();
+    if (!items.length) { box.appendChild(el("div", "empty", emptyText)); return; }
+    for (const r of items) box.appendChild(itemRow(r, opts));
+  }
+
+  function renderSummary() {
+    const open = roles.filter(r => PRE.has(r.status) && !r.flag);
+    const applied = roles.filter(r => everApplied(r.status));
+    const ints = roles.filter(r => ["Online assessment","Interviewing","Offer"].includes(r.status));
+    const offers = roles.filter(r => r.status === "Offer");
+    $("k-open").textContent = open.length;
+    $("k-open-h").textContent = open.filter(r => tierKey(r.tier) === "A").length + " of them A-tier";
+    $("k-applied").textContent = applied.length;
+    $("k-int").textContent = ints.length;
+    $("k-int-h").textContent = applied.length ? Math.round(100 * ints.length / applied.length) + "% of applications · healthy is about 10%" : "Healthy: about 1 per 10 applications";
+    $("k-offer").textContent = offers.length;
+    const pmApplied = applied.filter(r => r.type === "PM / APM").length;
+    $("k-pm").textContent = applied.length ? Math.round(100 * pmApplied / applied.length) + "%" : "—";
+
+    // stages
+    const st = $("stages"); st.replaceChildren();
+    const groups = [["Researching / prepping", r => group(r.status) === "pre", ""], ["Applied", r => r.status === "Applied", ""], ["Assessment or interview", r => ["Online assessment","Interviewing"].includes(r.status), "sea"], ["Offer", r => r.status === "Offer", "ok"], ["Closed or rejected", r => group(r.status) === "closed", "mut"]];
+    const max = Math.max(1, ...groups.map(g => roles.filter(g[1]).length));
+    for (const [label, fn, cls] of groups) {
+      const n = roles.filter(fn).length;
+      const b = el("div", "bar"); b.appendChild(el("span", null, label));
+      const tr = el("div", "track"); const f = el("div", "fill" + (cls ? " " + cls : "")); f.style.width = (100 * n / max) + "%"; tr.appendChild(f);
+      b.appendChild(tr); b.appendChild(el("span", "n", n)); st.appendChild(b);
+    }
+
+    // mix
+    const mx = $("mix"); mx.replaceChildren();
+    const pools = [["Roles you could apply to", roles.filter(r => group(r.status) !== "closed" && !r.flag)], ["Roles you applied to", applied]];
+    for (const [label, pool] of pools) {
+      const wrap = el("div"); wrap.style.display = "grid"; wrap.style.gap = "6px";
+      const h = el("div", "target"); h.textContent = label + " (" + pool.length + ")"; wrap.appendChild(h);
+      const s = el("div", "stack"); s.setAttribute("role", "img");
+      const parts = TYPES.map(t => [t, pool.filter(r => r.type === t).length]);
+      s.setAttribute("aria-label", parts.map(p => p[0] + " " + p[1]).join(", "));
+      for (const [t, n] of parts) { if (!n) continue; const sp = el("span"); sp.style.width = (100 * n / pool.length) + "%"; sp.style.background = TYPE_COLOR[t]; sp.title = t + ": " + n; s.appendChild(sp); }
+      if (!pool.length) s.appendChild(el("span"));
+      wrap.appendChild(s);
+      const pm = pool.length ? Math.round(100 * pool.filter(r => r.type === "PM / APM").length / pool.length) : 0;
+      wrap.appendChild(el("div", "target", pool.length ? "PM / APM: " + pm + "%" : "Nothing here yet"));
+      mx.appendChild(wrap);
+    }
+    const lg = el("div", "legend");
+    for (const t of TYPES) { const i = el("span"); const sw = el("i"); sw.style.background = TYPE_COLOR[t]; i.appendChild(sw); i.appendChild(document.createTextNode(t)); lg.appendChild(i); }
+    mx.appendChild(lg);
+    mx.appendChild(el("div", "target", "Plan: about 40% PM / APM applications and 60% analyst, ops and AI-product roles, because PM internships are scarce and many big-tech PM programs recruit in the fall."));
+  }
+
+  function renderLists() {
+    const next = roles.filter(r => PRE.has(r.status) && !r.flag && tierKey(r.tier) !== "C")
+      .sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || b.fit - a.fit).slice(0, 8);
+    fillList("next", next, "Nothing waiting. Every strong role has an application or a decision.", { next: true });
+    const added = roles.filter(r => isNew(r) && group(r.status) !== "closed")
+      .sort((a, b) => (a.addedOn < b.addedOn ? 1 : a.addedOn > b.addedOn ? -1 : b.fit - a.fit));
+    fillList("added", added, "No new roles in the last 7 days. The search runs every 3 days.", { next: true, flag: true });
+    const att = roles.filter(r => r.flag && group(r.status) !== "closed").sort((a, b) => b.fit - a.fit);
+    fillList("attention", att, "Nothing needs attention right now.", { flag: true });
+    const dl = roles.filter(r => r.deadlineDate && r.deadlineDate >= todayISO && group(r.status) === "pre").sort((a, b) => a.deadlineDate < b.deadlineDate ? -1 : 1);
+    fillList("deadlines", dl, "No posted deadlines ahead. Most of these roles review applications as they arrive, so earlier is better.", { deadline: true });
+  }
+
+  function renderTable() {
+    const q = $("q").value.trim().toLowerCase(), ft = $("f-type").value, fr = $("f-tier").value, fm = $("f-mode").value, fs = $("f-status").value;
+    const list = roles.filter(r =>
+      (!q || (r.company + " " + r.title).toLowerCase().includes(q)) && (!ft || r.type === ft) && (!fr || tierKey(r.tier) === fr) && (!fm || r.mode === fm) &&
+      (!fs || (fs === "todo" ? group(r.status) === "pre" : fs === "applied" ? ["applied","offer"].includes(group(r.status)) : group(r.status) === "closed")))
+      .sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || b.fit - a.fit);
+    $("count").textContent = list.length + " of " + roles.length + " roles";
+    const box = $("rows"); box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", roles.length ? "No roles match these filters." : "No roles yet.")); return; }
+    for (const r of list) {
+      const row = el("div", "row" + (group(r.status) === "closed" ? " isclosed" : ""));
+      row.appendChild(el("span", "id c-id", r.label));
+      const role = el("div", "c-role"); const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title));
+      role.appendChild(t); role.appendChild(chips(r, { flag: true })); row.appendChild(role);
+      row.appendChild(el("span", "c-mode", r.location || r.mode));
+      row.appendChild(el("span", "fit c-fit", Number(r.fit).toFixed(1)));
+      const sc = el("div", "c-status"); sc.appendChild(statusSelect(r)); row.appendChild(sc);
+      const nc = el("div", "c-note"); const n = el("input", "note"); n.type = "text"; n.id = "note-" + r.key; n.placeholder = "Add a note"; n.value = r.note || "";
+      n.setAttribute("aria-label", "Note for " + r.company); n.disabled = !db || !canWrite;
+      n.addEventListener("change", () => { r.note = n.value; write("roles/" + r.key, { note: n.value }); });
+      nc.appendChild(n); row.appendChild(nc);
+      const lc = el("div", "c-link"); lc.appendChild(openLink(r)); row.appendChild(lc);
+      box.appendChild(row);
+    }
+  }
+
+  // ---- Application packages ----
+  let pkgView = "due";
+  try { pkgView = localStorage.getItem("pkgView") || "due"; } catch (e) {}
+  let downloadsApi = null;
+  const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  async function saveFile(key, which, btn) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing…";
+    try {
+      const snap = await db.doc("pkgfiles/" + key).get();
+      const d = snap.exists ? snap.data() : null;
+      const pdf = d && d[which + "Pdf"];
+      if (!d || !(pdf || d[which])) { toast("That file isn't on the dashboard yet. It's in your Obsidian vault."); return; }
+      const bin = atob(pdf || d[which]); const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: pdf ? "application/pdf" : DOCX });
+      const filename = pdf ? (d[which + "PdfName"] || (which + ".pdf")) : (d[which + "Name"] || (which + ".docx"));
+      if (downloadsApi) {
+        try { await downloadsApi.save({ filename, data: blob }); toast("Saved " + filename); }
+        catch (e) { if (!(e && e.code === "declined")) toast("Couldn't save here. The file is in your Obsidian vault."); }
+      } else {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      }
+    } catch (e) { toast("Couldn't load the file. Check your connection and try again."); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  }
+  function renderPackages() {
+    for (const b of document.querySelectorAll(".pseg")) b.setAttribute("aria-pressed", String(b.dataset.p === pkgView));
+    const box = $("pkgs"); if (!box) return;
+    const all = roles.filter(r => r.pkgBuilt);
+    const due = all.filter(r => r.deadlineDate && r.deadlineDate >= todayISO && r.deadlineDate <= soonISO).sort((a, b) => a.deadlineDate < b.deadlineDate ? -1 : a.deadlineDate > b.deadlineDate ? 1 : 0);
+    const top = all.filter(r => r.pkgRank).sort((a, b) => a.pkgRank - b.pkgRank);
+    const rest = all.filter(r => !r.pkgRank).sort((a, b) => (a.deadlineDate || "9999") < (b.deadlineDate || "9999") ? -1 : (a.deadlineDate || "9999") > (b.deadlineDate || "9999") ? 1 : b.fit - a.fit);
+    const list = pkgView === "top" ? top : pkgView === "all" ? top.concat(rest) : due;
+    const sent = all.filter(r => everApplied(r.status)).length;
+    $("pkg-tally").textContent = all.length + " packages · " + sent + " applied";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", all.length ? (pkgView === "top" ? "No ranked packages yet." : (pkgView === "all" ? "No packages yet." : "Nothing with a deadline in the next 3 weeks.")) : "No packages yet.")); return; }
+    for (const r of list) {
+      const it = el("div", "pkg");
+      it.appendChild(el("span", "rank", r.pkgRank ? String(r.pkgRank) : "·"));
+      const mid = el("div");
+      const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+      const m = el("div", "meta");
+      if (r.deadlineDate) m.appendChild(el("span", "chip" + (r.deadlineDate <= todayISO ? " due" : ""), r.deadlineDate === todayISO ? "Due today" : "Due " + r.deadlineDate.slice(5)));
+      m.appendChild(el("span", "chip" + (r.type === "PM / APM" ? " pm" : ""), r.type));
+      m.appendChild(el("span", "fit", "Fit " + Number(r.fit).toFixed(1)));
+      if (r.pkgRank && pkgView !== "top") m.appendChild(el("span", "chip pkgok", "Top 20 #" + r.pkgRank));
+      if (r.pay) m.appendChild(el("span", "chip", r.pay));
+      if (r.applyQueue) m.appendChild(el("span", "chip queued", "In queue"));
+      if (r.pkgLetterEdited) m.appendChild(el("span", "chip edited", "Letter edited"));
+      mid.appendChild(m);
+      if (Array.isArray(r.pkgTodo) && r.pkgTodo.length) { const ul = el("ul", "todo"); for (const x of r.pkgTodo) ul.appendChild(el("li", null, x)); mid.appendChild(ul); }
+      it.appendChild(mid);
+      const acts = el("div", "acts");
+      acts.appendChild(openLink(r));
+      const rb = el("button", null, "Resume PDF"); rb.type = "button"; rb.addEventListener("click", () => saveFile(r.key, "resume", rb)); acts.appendChild(rb);
+      const lb = letterButton(r); acts.appendChild(lb);
+      const sb = el("button", "ghost", "Edit letter"); sb.type = "button"; acts.appendChild(sb);
+      acts.appendChild(queueButton(r));
+      acts.appendChild(statusSelect(r));
+      it.appendChild(acts);
+      it.appendChild(letterPanel(r, "p", sb));
+      box.appendChild(it);
+    }
+  }
+  for (const b of document.querySelectorAll(".pseg")) b.addEventListener("click", () => {
+    pkgView = b.dataset.p; try { localStorage.setItem("pkgView", pkgView); } catch (e) {}
+    renderPackages();
+  });
+
+  // ---- Editable letters and apply queue ----
+  const openLetters = new Set();
+  const drafts = new Map();
+  const letterOf = r => (r.pkgLetterEdited && r.pkgLetterEdited.trim()) ? r.pkgLetterEdited : (r.pkgLetterText || "");
+  const bracketCount = t => (t.match(/\[[^\]]+\]/g) || []).length;
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // Cover letter PDF, built in the browser from the letter text (your saved edits, or Claude's original).
+  // Same layout as the PDFs Claude builds: Times, letter size, 0.5in top and 0.6in side margins.
+  const ME = { phone: "(555) 555-0100", email: "you@example.edu", li: "linkedin.com/in/your-name", liUrl: "https://www.linkedin.com/in/your-name", city: "Atherton, CA" };
+  const letterFile = r => "Gavin_Baker_Cover_Letter_" + String(r.company || "Company").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".pdf";
+  function letterPdf(r, text) {
+    const J = window.jspdf && window.jspdf.jsPDF; if (!J) return null;
+    const doc = new J({ unit: "pt", format: "letter" });
+    const W = 612, H = 792, L = 43.2, Rm = 43.2, T = 36, B = 36, TW = W - L - Rm;
+    let y = T;
+    const room = h => { if (y + h > H - B) { doc.addPage(); y = T; } };
+    doc.setProperties({ title: "Gavin Lloyd Baker Cover Letter - " + (r.company || ""), author: "Gavin Lloyd Baker" });
+    doc.setFont("times", "bold"); doc.setFontSize(24);
+    doc.text("Gavin Lloyd Baker", W / 2, y + 22, { align: "center" }); y += 24 * 1.15 + 2;
+    doc.setFont("times", "normal"); doc.setFontSize(11);
+    const segs = [[ME.phone + " | "], [ME.email, "mailto:" + ME.email], [" | "], [ME.li, ME.liUrl], [" | " + ME.city]];
+    let x = (W - segs.reduce((a, s) => a + doc.getTextWidth(s[0]), 0)) / 2; const by = y + 10;
+    for (const [t, url] of segs) { const w = doc.getTextWidth(t); doc.text(t, x, by); if (url) { doc.setLineWidth(0.5); doc.line(x, by + 1.2, x + w, by + 1.2); doc.link(x, by - 9, w, 11, { url }); } x += w; }
+    y += 11 * 1.15 + 2;
+    const LH = 11 * 1.15, BLH = 11 * 1.15 * 1.08;
+    const line = (t, lh) => { room(lh); doc.text(t, L, y + 10); y += lh; };
+    y += 14; line(now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), LH); y += 10;
+    line(String(r.company || ""), LH);
+    for (const t of doc.splitTextToSize("Re: " + String(r.title || ""), TW)) line(t, LH); y += 10;
+    const paras = String(text || "").replace(/\r/g, "").trim().split(/\n\s*\n/);
+    paras.forEach((p, k) => {
+      const lines = p.split("\n");
+      if (/^sincerely,?$/i.test(lines[0].trim())) {
+        y += 4; line(lines[0].trim(), LH);
+        if (lines.length > 1) { y += 14; for (const t of lines.slice(1)) line(t.trim(), LH); }
+        return;
+      }
+      const lh = k === 0 ? LH : BLH;
+      for (const ln of lines) for (const t of doc.splitTextToSize(ln.trim(), TW)) line(t, lh);
+      y += 8;
+    });
+    return doc.output("blob");
+  }
+  async function saveBlob(blob, filename) {
+    if (downloadsApi) { try { await downloadsApi.save({ filename, data: blob }); toast("Saved " + filename); } catch (e) { if (!(e && e.code === "declined")) toast("Couldn't save here."); } }
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  }
+  async function saveLetterPdf(r, text, btn) {
+    const label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing…";
+    try {
+      const blob = letterPdf(r, text);
+      if (!blob) { toast("The PDF maker didn't load. Check your connection and try again."); return; }
+      const n = bracketCount(text);
+      await saveBlob(blob, letterFile(r));
+      if (n) toast("Saved, but " + n + (n === 1 ? " [bracket] is" : " [brackets] are") + " still in the letter. Fill them before sending.");
+    } finally { btn.disabled = false; btn.textContent = label; }
+  }
+  // The card's "Cover letter PDF" button: your saved edits if you have any, else Claude's PDF.
+  function letterButton(r) {
+    const b = el("button", null, "Cover letter PDF"); b.type = "button";
+    b.title = "Downloads the current version of the letter as a PDF. If you saved edits, the PDF uses them.";
+    b.addEventListener("click", () => {
+      if (r.pkgLetterEdited && r.pkgLetterEdited.trim()) saveLetterPdf(r, r.pkgLetterEdited, b);
+      else saveFile(r.key, "letter", b);
+    });
+    return b;
+  }
+  function letterPanel(r, scope, toggleBtn) {
+    const lt = el("div", "lettertext"); const id = "lt-" + scope + "-" + r.key;
+    const ta = el("textarea", "letteredit"); ta.id = id; ta.setAttribute("aria-label", "Cover letter for " + r.company);
+    ta.value = drafts.has(r.key) ? drafts.get(r.key) : letterOf(r);
+    ta.disabled = !db || !canWrite; lt.appendChild(ta);
+    const bar = el("div", "letterbar");
+    const state = el("span", "letterstate");
+    const paint = () => {
+      const n = bracketCount(ta.value), dirty = ta.value !== letterOf(r);
+      state.className = "letterstate" + (n ? " warn" : "");
+      state.textContent = (dirty ? "Unsaved changes. " : (r.pkgLetterEdited ? "Your edited version. " : "Original version. ")) + (n ? n + (n === 1 ? " [bracket] left to fill." : " [brackets] left to fill.") : "No brackets left.");
+    };
+    ta.addEventListener("input", () => { drafts.set(r.key, ta.value); paint(); });
+    const save = el("button", null, "Save letter"); save.type = "button"; save.disabled = !db || !canWrite;
+    save.addEventListener("click", () => { r.pkgLetterEdited = ta.value; r.pkgLetterEditedAt = new Date().toISOString(); drafts.delete(r.key); write("roles/" + r.key, { pkgLetterEdited: ta.value, pkgLetterEditedAt: r.pkgLetterEditedAt }); paint(); });
+    const undo = el("button", "ghost", "Back to original"); undo.type = "button"; undo.disabled = !db || !canWrite;
+    undo.addEventListener("click", () => { if (!r.pkgLetterEdited) { ta.value = r.pkgLetterText || ""; drafts.delete(r.key); paint(); return; } r.pkgLetterEdited = ""; drafts.delete(r.key); ta.value = r.pkgLetterText || ""; write("roles/" + r.key, { pkgLetterEdited: "" }); paint(); });
+    const copy = el("button", "ghost", "Copy letter"); copy.type = "button"; copy.addEventListener("click", () => copyText(ta.value, copy, "Copy letter"));
+    const dl = el("button", "ghost", "Download as PDF"); dl.type = "button"; dl.title = "Makes a PDF of exactly what's in the box, including unsaved changes."; dl.addEventListener("click", () => saveLetterPdf(r, ta.value, dl));
+    bar.appendChild(save); bar.appendChild(undo); bar.appendChild(copy); bar.appendChild(dl); bar.appendChild(state);
+    lt.appendChild(bar); paint();
+    const k = scope + ":" + r.key; lt.hidden = !openLetters.has(k);
+    const sync = () => { toggleBtn.textContent = lt.hidden ? "Edit letter" : "Hide letter"; toggleBtn.setAttribute("aria-expanded", String(!lt.hidden)); };
+    toggleBtn.addEventListener("click", () => { lt.hidden = !lt.hidden; if (lt.hidden) openLetters.delete(k); else openLetters.add(k); sync(); });
+    sync();
+    return lt;
+  }
+  function queueButton(r) {
+    const b = el("button", r.applyQueue ? null : "ghost", r.applyQueue ? "In apply queue ✓" : "Add to apply queue"); b.type = "button"; b.disabled = !db || !canWrite;
+    b.addEventListener("click", () => { r.applyQueue = !r.applyQueue; r.queuedAt = r.applyQueue ? new Date().toISOString() : ""; write("roles/" + r.key, { applyQueue: r.applyQueue, queuedAt: r.queuedAt }); render(); });
+    return b;
+  }
+  const atsOf = u => { const h = (u || "").toLowerCase(); return /myworkdayjobs/.test(h) ? "Workday" : /greenhouse/.test(h) ? "Greenhouse" : /ashbyhq/.test(h) ? "Ashby" : /oraclecloud/.test(h) ? "Oracle" : /lever\.co/.test(h) ? "Lever" : /taleo/.test(h) ? "Taleo" : "Company site"; };
+  function renderQueue() {
+    const box = $("queue"); if (!box) return;
+    const list = roles.filter(r => r.applyQueue && group(r.status) === "pre")
+      .sort((a, b) => (a.deadlineDate || "9999") < (b.deadlineDate || "9999") ? -1 : (a.deadlineDate || "9999") > (b.deadlineDate || "9999") ? 1 : (a.queuedAt || "") < (b.queuedAt || "") ? -1 : 1);
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "Nothing queued yet. Click \"Add to apply queue\" on any package.")); return; }
+    list.forEach((r, i) => {
+      const it = el("div", "q-item");
+      it.appendChild(el("span", "rank", String(i + 1)));
+      const mid = el("div");
+      const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+      const m = el("div", "meta");
+      m.appendChild(el("span", "chip", atsOf(r.url)));
+      if (r.deadlineDate) m.appendChild(el("span", "chip" + (daysLeft(r.deadlineDate) <= 3 ? " due" : ""), "Due " + r.deadlineDate.slice(5)));
+      else m.appendChild(el("span", "chip", "Rolling"));
+      if (r.pkgLetterEdited) m.appendChild(el("span", "chip edited", "Letter edited"));
+      const n = bracketCount(letterOf(r));
+      if (r.pkgBuilt) m.appendChild(el("span", "chip" + (n ? " brk" : " pkgok"), n ? n + " bracket" + (n === 1 ? "" : "s") + " to fill" : "Letter ready"));
+      else m.appendChild(el("span", "chip brk", "No package yet"));
+      mid.appendChild(m); it.appendChild(mid);
+      const acts = el("div", "acts"); acts.appendChild(openLink(r));
+      const rm = el("button", null, "Remove"); rm.type = "button"; rm.disabled = !db || !canWrite;
+      rm.addEventListener("click", () => { r.applyQueue = false; write("roles/" + r.key, { applyQueue: false, queuedAt: "" }); render(); });
+      acts.appendChild(rm); it.appendChild(acts);
+      box.appendChild(it);
+    });
+  }
+
+  // ---- Due soon ----
+  let dueWin = "30";
+  try { dueWin = localStorage.getItem("dueWin") || "30"; if (!["14","30","all"].includes(dueWin)) dueWin = "30"; } catch (e) {}
+  const daysLeft = d => Math.round((Date.parse(d) - Date.parse(todayISO)) / 864e5);
+  function renderDue() {
+    for (const b of document.querySelectorAll(".dseg")) b.setAttribute("aria-pressed", String(b.dataset.d === dueWin));
+    const box = $("duesoon"); if (!box) return;
+    const lim = dueWin === "all" ? Infinity : Number(dueWin);
+    const list = roles.filter(r => r.deadlineDate && r.deadlineDate >= todayISO && group(r.status) !== "closed" && daysLeft(r.deadlineDate) <= lim)
+      .sort((a, b) => a.deadlineDate < b.deadlineDate ? -1 : a.deadlineDate > b.deadlineDate ? 1 : tierRank(a.tier) - tierRank(b.tier) || b.fit - a.fit);
+    const todo = list.filter(r => group(r.status) === "pre").length;
+    $("due-tally").textContent = list.length + " due · " + todo + " not applied yet";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", dueWin === "all" ? "No posted deadlines ahead." : "Nothing due in this window. Try a longer one.")); return; }
+    for (const r of list) {
+      const n = daysLeft(r.deadlineDate);
+      const it = el("div", "due-item");
+      const dd = el("div", "days" + (n <= 3 ? " urgent" : n <= 7 ? " soon" : ""));
+      dd.appendChild(el("b", null, n === 0 ? "!" : String(n))); dd.appendChild(el("span", null, n === 0 ? "today" : n === 1 ? "day left" : "days left"));
+      dd.setAttribute("aria-label", n === 0 ? "Due today" : n + " days left"); it.appendChild(dd);
+      const mid = el("div");
+      const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+      const m = chips(r, { flag: true });
+      if (group(r.status) !== "pre") m.insertBefore(el("span", "chip pkgok", r.status), m.firstChild);
+      if (r.pkgRank) m.appendChild(el("span", "chip pkgok", "Top 20 #" + r.pkgRank));
+      mid.appendChild(m);
+      const f = el("div", "facts");
+      const fact = (k, v) => { if (!v) return; const s = el("span"); s.appendChild(el("b", null, k + ": ")); s.appendChild(document.createTextNode(v)); f.appendChild(s); };
+      fact("Deadline", new Date(r.deadlineDate + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + (r.deadline && !/^\d{4}-\d\d-\d\d$/.test(r.deadline) ? " (" + r.deadline.replace(/^\d{4}-\d\d-\d\d\s*/, "").replace(/^\(|\)$/g, "") + ")" : ""));
+      fact("Location", r.location); fact("Pay", r.pay); fact("Category", r.category); fact("Odds", r.interviewProb ? r.interviewProb + " interview" : "");
+      fact("Verified", (r.verification || "").replace(/^Verified:\s*/, ""));
+      mid.appendChild(f);
+      if (r.nextAction) mid.appendChild(el("div", "next", "Next: " + r.nextAction));
+      if (Array.isArray(r.pkgTodo) && r.pkgTodo.length) { const ul = el("ul", "todo"); for (const x of r.pkgTodo) ul.appendChild(el("li", null, x)); mid.appendChild(ul); }
+      const al = alumniAt(r.company);
+      if (al.length) {
+        const a = el("div", "alums"); a.appendChild(el("span", null, "Menlo alumni here:"));
+        for (const p of al) {
+          if (p.linkedin) { const l = el("a", "open", p.name); l.href = p.linkedin; l.target = "_blank"; l.rel = "noopener"; a.appendChild(l); }
+          else a.appendChild(el("span", null, p.name));
+          if (p.outreach && p.outreach !== "Not contacted") a.appendChild(el("span", "chip", p.outreach));
+        }
+        mid.appendChild(a);
+      }
+      it.appendChild(mid);
+      const acts = el("div", "acts");
+      const r1 = el("div", "row2"); r1.appendChild(openLink(r)); r1.appendChild(statusSelect(r)); acts.appendChild(r1);
+      let lt = null;
+      if (r.pkgBuilt) {
+        const r2 = el("div", "row2");
+        const rb = el("button", null, "Resume PDF"); rb.type = "button"; rb.addEventListener("click", () => saveFile(r.key, "resume", rb)); r2.appendChild(rb);
+        const lb = letterButton(r); r2.appendChild(lb);
+        const sb = el("button", "ghost", "Edit letter"); sb.type = "button"; r2.appendChild(sb);
+        r2.appendChild(queueButton(r));
+        acts.appendChild(r2);
+        lt = letterPanel(r, "d", sb);
+      } else acts.appendChild(el("span", "chip", "No package yet"));
+      const ni = el("input", "note"); ni.type = "text"; ni.id = "dnote-" + r.key; ni.placeholder = "Add a note"; ni.value = r.note || "";
+      ni.setAttribute("aria-label", "Note for " + r.company + " " + r.title); ni.disabled = !db || !canWrite;
+      ni.addEventListener("change", () => { r.note = ni.value; write("roles/" + r.key, { note: ni.value }); });
+      acts.appendChild(ni);
+      it.appendChild(acts);
+      if (lt) it.appendChild(lt);
+      box.appendChild(it);
+    }
+  }
+  for (const b of document.querySelectorAll(".dseg")) b.addEventListener("click", () => {
+    dueWin = b.dataset.d; try { localStorage.setItem("dueWin", dueWin); } catch (e) {}
+    renderDue();
+  });
+
+  // ---- Rush order ----
+  let rushView = "week";
+  try { rushView = localStorage.getItem("rushView") || "week"; if (!["week","next","all","check"].includes(rushView)) rushView = "week"; } catch (e) {}
+  const CHECK_RE = /looks closed|likely not eligible|not a summer role|deadline passed|master's internship|no longer|could not confirm|looks to close about nov 1[0-8]/i;
+  // Companies that limit how many roles you can apply to. Extra roles go to "Check first".
+  const CAPS = [[/^tiktok/i, 2, "TikTok allows 2 applications in total"], [/^salesforce/i, 3, "Salesforce allows 3 applications in 12 months"], [/^lumen/i, 1, "Lumen lets you pick one pathway"]];
+  const needsCheck = r => CHECK_RE.test(r.flag || "") || /^no package:|^looks closed/i.test(r.nextAction || "");
+  function rushScore(r) {
+    let sc = ({ A: 30, B: 15, L: 5, C: 0 })[tierKey(r.tier)] || 0;
+    sc += Number(r.fit) || 0;
+    sc += ({ "PM / APM": 8, "AI product & strategy": 6, "Ops & program": 2, "Analyst": 0, "Data science": -2 })[r.type] || 0;
+    if (r.pkgBuilt) sc += 8;
+    if (/^verified/i.test(r.verification || "")) sc += 3; else if (/unverified/i.test(r.verification || "")) sc -= 4;
+    if (alumniAt(r.company).length) sc += 3;
+    if (r.deadlineDate) { const n = daysLeft(r.deadlineDate); sc += n <= 7 ? 40 : n <= 14 ? 20 : n <= 30 ? 8 : 0; }
+    return sc;
+  }
+  function rushList() {
+    const open = roles.filter(r => group(r.status) === "pre" && !(r.deadlineDate && r.deadlineDate < todayISO));
+    const sorted = open.filter(r => !needsCheck(r)).map(r => ({ r, s: rushScore(r) })).sort((a, b) => b.s - a.s || (a.r.deadlineDate || "9999").localeCompare(b.r.deadlineDate || "9999"));
+    const used = new Map(), ranked = [], over = [];
+    for (const x of sorted) {
+      const cap = CAPS.find(c => c[0].test(x.r.company || ""));
+      if (!cap) { ranked.push(x); continue; }
+      if (!used.has(cap)) used.set(cap, roles.filter(r => cap[0].test(r.company || "") && everApplied(r.status)).length);
+      if (used.get(cap) < cap[1]) { used.set(cap, used.get(cap) + 1); ranked.push(x); } else over.push(x.r);
+    }
+    const check = open.filter(needsCheck).sort((a, b) => b.fit - a.fit).concat(over);
+    return { ranked, check, overSet: new Set(over) };
+  }
+  function renderRush() {
+    for (const b of document.querySelectorAll(".rseg")) b.setAttribute("aria-pressed", String(b.dataset.r === rushView));
+    const box = $("rush"); if (!box) return;
+    const { ranked, check, overSet } = rushList();
+    $("rush-tally").textContent = ranked.length + " ranked · " + check.length + " to check";
+    let items = rushView === "check" ? check.map(r => ({ r, s: null })) : rushView === "week" ? ranked.slice(0, 15) : rushView === "next" ? ranked.slice(15, 35) : ranked;
+    const start = rushView === "next" ? 15 : 0;
+    box.replaceChildren();
+    if (!items.length) { box.appendChild(el("div", "empty", rushView === "check" ? "Nothing flagged." : "Nothing left in this group. Nice work.")); return; }
+    items.forEach(({ r }, i) => {
+      const it = el("div", "q-item");
+      it.appendChild(el("span", "rank", rushView === "check" ? "?" : String(start + i + 1)));
+      const mid = el("div");
+      const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+      const m = chips(r, { flag: rushView === "check" && !overSet.has(r) });
+      if (overSet.has(r)) { const cap = CAPS.find(c => c[0].test(r.company || "")); m.appendChild(el("span", "chip flag", cap[2] + "; your higher-ranked picks are in the list.")); }
+      if (r.deadlineDate) { const n = daysLeft(r.deadlineDate); m.insertBefore(el("span", "chip" + (n <= 7 ? " due" : ""), n === 0 ? "Due today" : "Due " + r.deadlineDate.slice(5) + " (" + n + "d)"), m.firstChild); }
+      else m.insertBefore(el("span", "chip", "Rolling"), m.firstChild);
+      if (r.pkgBuilt) { const n = bracketCount(letterOf(r)); if (n) m.appendChild(el("span", "chip brk", n + " bracket" + (n === 1 ? "" : "s"))); }
+      else m.appendChild(el("span", "chip brk", "No package yet"));
+      if (r.applyQueue) m.appendChild(el("span", "chip queued", "In queue"));
+      mid.appendChild(m);
+      if (r.location || r.pay) mid.appendChild(el("div", "next", [r.location, r.pay].filter(Boolean).join(" · ")));
+      it.appendChild(mid);
+      const acts = el("div", "acts"); acts.appendChild(openLink(r));
+      if (r.pkgBuilt) acts.appendChild(queueButton(r));
+      acts.appendChild(statusSelect(r));
+      it.appendChild(acts);
+      box.appendChild(it);
+    });
+  }
+  for (const b of document.querySelectorAll(".rseg")) b.addEventListener("click", () => {
+    rushView = b.dataset.r; try { localStorage.setItem("rushView", rushView); } catch (e) {}
+    renderRush();
+  });
+
+
+  // ---- Startups ----
+  const STARTUP_COS = new Set(["Bedrock Robotics", "Zipline", "Relling", "Parspec", "Northwood Space"]);
+  const isStartup = r => r.startup === true || (r.startup !== false && STARTUP_COS.has(r.company));
+  let stView = "open";
+  try { stView = localStorage.getItem("stView") || "open"; if (!["open","ready","pm","all"].includes(stView)) stView = "open"; } catch (e) {}
+  const stageOf = r => { const m = /^Startup:\s*([^.]*)/.exec(r.flag || ""); return m ? m[1] : ""; };
+  const restOf = r => (r.flag || "").replace(/^Startup:\s*[^.]*\.\s*/, "").replace(/^Not a classic startup:[^.]*\.\s*/, "");
+  function renderStartups() {
+    for (const b of document.querySelectorAll(".sseg")) b.setAttribute("aria-pressed", String(b.dataset.s === stView));
+    const box = $("startups"); if (!box) return;
+    const all = roles.filter(isStartup);
+    const open = all.filter(r => group(r.status) === "pre");
+    const stats = $("st-stats"); stats.replaceChildren();
+    for (const [n, l] of [[open.length, "open startup roles"], [open.filter(r => tierKey(r.tier) === "A").length, "Tier A"], [open.filter(r => r.pkgBuilt).length, "with a package"], [all.filter(r => everApplied(r.status)).length, "applied"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    let list = stView === "all" ? all : open;
+    if (stView === "ready") list = list.filter(r => r.pkgBuilt);
+    if (stView === "pm") list = list.filter(r => r.type === "PM / APM" || r.type === "AI product & strategy");
+    list = list.slice().sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || b.fit - a.fit);
+    $("st-tally").textContent = list.length + " shown";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "No startup roles in this view.")); return; }
+    for (const r of list) {
+      const it = el("div", "st-item");
+      const f = el("div", "st-fit"); f.appendChild(el("b", null, Number(r.fit).toFixed(0))); f.appendChild(el("span", null, "fit")); f.setAttribute("aria-label", "Fit " + r.fit); it.appendChild(f);
+      const mid = el("div");
+      const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+      const stg = stageOf(r); if (stg) mid.appendChild(el("div", "stage", stg));
+      const m = chips(r); if (group(r.status) !== "pre") m.insertBefore(el("span", "chip pkgok", r.status), m.firstChild);
+      if (r.pkgBuilt) { const n = bracketCount(letterOf(r)); if (n) m.appendChild(el("span", "chip brk", n + " bracket" + (n === 1 ? "" : "s"))); }
+      else m.appendChild(el("span", "chip brk", "No package yet"));
+      if (r.applyQueue) m.appendChild(el("span", "chip queued", "In queue"));
+      mid.appendChild(m);
+      const fa = el("div", "facts");
+      const fact = (k, v) => { if (!v) return; const sp = el("span"); sp.appendChild(el("b", null, k + ": ")); sp.appendChild(document.createTextNode(v)); fa.appendChild(sp); };
+      fact("Where", r.location); fact("Pay", r.pay); fact("Deadline", r.deadlineDate || r.deadline);
+      mid.appendChild(fa);
+      const rest = restOf(r); if (rest) mid.appendChild(el("div", "next", rest));
+      it.appendChild(mid);
+      const acts = el("div", "acts");
+      const r1 = el("div", "row2"); r1.appendChild(openLink(r)); r1.appendChild(statusSelect(r)); acts.appendChild(r1);
+      let lt = null;
+      if (r.pkgBuilt) {
+        const r2 = el("div", "row2");
+        const rb = el("button", null, "Resume PDF"); rb.type = "button"; rb.addEventListener("click", () => saveFile(r.key, "resume", rb)); r2.appendChild(rb);
+        r2.appendChild(letterButton(r));
+        const sb = el("button", "ghost", "Edit letter"); sb.type = "button"; r2.appendChild(sb);
+        r2.appendChild(queueButton(r));
+        acts.appendChild(r2);
+        lt = letterPanel(r, "s", sb);
+      }
+      const ni = el("input", "note"); ni.type = "text"; ni.id = "snote-" + r.key; ni.placeholder = "Add a note"; ni.value = r.note || "";
+      ni.setAttribute("aria-label", "Note for " + r.company + " " + r.title); ni.disabled = !db || !canWrite;
+      ni.addEventListener("change", () => { r.note = ni.value; write("roles/" + r.key, { note: ni.value }); });
+      acts.appendChild(ni);
+      it.appendChild(acts);
+      if (lt) it.appendChild(lt);
+      box.appendChild(it);
+    }
+  }
+  for (const b of document.querySelectorAll(".sseg")) b.addEventListener("click", () => {
+    stView = b.dataset.s; try { localStorage.setItem("stView", stView); } catch (e) {}
+    renderStartups();
+  });
+
+  // ---- Earliest posted ----
+  const postedOf = r => /^\d{4}-\d{2}-\d{2}$/.test(r.postedDate || "") ? r.postedDate : "";
+  const onPath = r => r.aiPmPath === "High" || r.aiPmPath === "Med";
+  let pvView = "path";
+  try { pvView = localStorage.getItem("pvView") || "path"; if (!["path","open","all"].includes(pvView)) pvView = "path"; } catch (e) {}
+  function renderPosted() {
+    for (const b of document.querySelectorAll(".pvseg")) b.setAttribute("aria-pressed", String(b.dataset.pv === pvView));
+    const box = $("posted"); if (!box) return;
+    const open = roles.filter(r => group(r.status) === "pre");
+    let pool = pvView === "all" ? roles : open;
+    if (pvView === "path") pool = pool.filter(onPath);
+    const dated = pool.filter(postedOf).sort((a, b) => postedOf(a).localeCompare(postedOf(b)) || b.fit - a.fit);
+    const undated = pool.length - dated.length;
+    const stats = $("pv-stats"); stats.replaceChildren();
+    const openDated = open.filter(postedOf);
+    const oldest = openDated.map(postedOf).sort()[0];
+    const age = d => Math.max(0, Math.round((new Date(todayISO) - new Date(d)) / 864e5));
+    for (const [n, l] of [[openDated.length, "open roles with a posted date"], [open.filter(r => onPath(r)).length, "AI PM path roles open"], [openDated.filter(r => age(postedOf(r)) >= 60).length, "posted 60+ days ago"], [oldest ? age(oldest) + "d" : "—", "oldest open posting"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    $("pv-tally").textContent = dated.length + " shown" + (undated ? " · " + undated + " without a date" : "");
+    box.replaceChildren();
+    if (!dated.length) { box.appendChild(el("div", "empty", "No dated postings in this view yet.")); return; }
+    let month = "";
+    const counts = {}; for (const r of dated) { const k = postedOf(r).slice(0, 7); counts[k] = (counts[k] || 0) + 1; }
+    for (const r of dated) {
+      const p = postedOf(r), mk = p.slice(0, 7);
+      if (mk !== month) {
+        month = mk;
+        const g = el("div", "mgroup");
+        g.appendChild(el("h3", null, new Date(p + "T12:00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" })));
+        g.appendChild(el("span", null, counts[mk] + (counts[mk] === 1 ? " role" : " roles")));
+        box.appendChild(g);
+      }
+      const it = el("div", "due-item pv-item");
+      const a = age(p);
+      const d = el("div", "days" + (a >= 60 ? " urgent" : a >= 30 ? " soon" : ""));
+      const dt = new Date(p + "T12:00:00");
+      d.appendChild(el("b", null, String(dt.getDate()))); d.appendChild(el("span", null, dt.toLocaleDateString(undefined, { month: "short" })));
+      d.setAttribute("aria-label", "Posted " + dt.toLocaleDateString());
+      it.appendChild(d);
+      const mid = el("div");
+      const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+      const m = chips(r);
+      if (r.batch === "B10") m.insertBefore(el("span", "chip b10", "New analytics batch"), m.firstChild);
+      if (onPath(r)) m.insertBefore(el("span", "chip path" + (r.aiPmPath === "Med" ? " med" : ""), "AI PM path: " + (r.aiPmPath === "High" ? "strong" : "good")), m.firstChild);
+      if (group(r.status) !== "pre") m.insertBefore(el("span", "chip pkgok", r.status), m.firstChild);
+      mid.appendChild(m);
+      const fa = el("div", "facts");
+      const fact = (k, v) => { if (!v) return; const sp = el("span"); sp.appendChild(el("b", null, k + ": ")); sp.appendChild(document.createTextNode(v)); fa.appendChild(sp); };
+      fact("Up for", a + (a === 1 ? " day" : " days")); fact("Where", r.location); fact("Pay", r.pay); fact("Odds", r.interviewProb);
+      mid.appendChild(fa);
+      if (r.pathWhy) mid.appendChild(el("div", "next", r.pathWhy));
+      if (r.flag) mid.appendChild(el("div", "next", r.flag));
+      it.appendChild(mid);
+      const acts = el("div", "acts");
+      const r1 = el("div", "row2"); r1.appendChild(openLink(r)); r1.appendChild(statusSelect(r)); acts.appendChild(r1);
+      it.appendChild(acts);
+      box.appendChild(it);
+    }
+  }
+  for (const b of document.querySelectorAll(".pvseg")) b.addEventListener("click", () => {
+    pvView = b.dataset.pv; try { localStorage.setItem("pvView", pvView); } catch (e) {}
+    renderPosted();
+  });
+
+  // ---- Newest posted ----
+  const ageDays = d => Math.max(0, Math.round((new Date(todayISO) - new Date(d)) / 864e5));
+  const isPmType = r => r.type === "PM / APM" || r.type === "AI product & strategy";
+  const BUCKETS = [[7, "Posted in the last 7 days"], [14, "8 to 14 days ago"], [30, "15 to 30 days ago"], [60, "31 to 60 days ago"], [1e9, "More than 60 days ago"]];
+  let nwView = "open";
+  try { nwView = localStorage.getItem("nwView") || "open"; if (!["open","path","pm","undated"].includes(nwView)) nwView = "open"; } catch (e) {}
+  function datedCard(r, p, extra) {
+    const it = el("div", "due-item pv-item");
+    const a = ageDays(p);
+    const d = el("div", "days" + (a <= 7 ? " fresh" : a >= 60 ? " urgent" : a >= 30 ? " soon" : ""));
+    const dt = new Date(p + "T12:00:00");
+    d.appendChild(el("b", null, String(dt.getDate()))); d.appendChild(el("span", null, dt.toLocaleDateString(undefined, { month: "short" })));
+    d.setAttribute("aria-label", "Posted " + dt.toLocaleDateString());
+    it.appendChild(d);
+    it.appendChild(cardMid(r, [["Posted", a === 0 ? "today" : a + (a === 1 ? " day ago" : " days ago")]]));
+    it.appendChild(cardActs(r));
+    return it;
+  }
+  function cardMid(r, facts) {
+    const mid = el("div");
+    const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+    const m = chips(r);
+    if (onPath(r)) m.insertBefore(el("span", "chip path" + (r.aiPmPath === "Med" ? " med" : ""), "AI PM path: " + (r.aiPmPath === "High" ? "strong" : "good")), m.firstChild);
+    if (group(r.status) !== "pre") m.insertBefore(el("span", "chip pkgok", r.status), m.firstChild);
+    if (r.applyQueue) m.appendChild(el("span", "chip queued", "In queue"));
+    mid.appendChild(m);
+    const fa = el("div", "facts");
+    const fact = (k, v) => { if (!v) return; const sp = el("span"); sp.appendChild(el("b", null, k + ": ")); sp.appendChild(document.createTextNode(v)); fa.appendChild(sp); };
+    for (const [k, v] of facts || []) fact(k, v);
+    fact("Where", r.location); fact("Pay", r.pay); fact("Deadline", r.deadlineDate || ""); fact("Odds", r.interviewProb);
+    mid.appendChild(fa);
+    if (r.pathWhy) mid.appendChild(el("div", "next", r.pathWhy));
+    if (r.flag) mid.appendChild(el("div", "next", r.flag));
+    return mid;
+  }
+  function cardActs(r) {
+    const acts = el("div", "acts");
+    const r1 = el("div", "row2"); r1.appendChild(openLink(r)); r1.appendChild(statusSelect(r)); acts.appendChild(r1);
+    if (r.pkgBuilt) {
+      const r2 = el("div", "row2");
+      const rb = el("button", null, "Resume PDF"); rb.type = "button"; rb.addEventListener("click", () => saveFile(r.key, "resume", rb)); r2.appendChild(rb);
+      r2.appendChild(letterButton(r)); r2.appendChild(queueButton(r));
+      acts.appendChild(r2);
+    }
+    return acts;
+  }
+  function renderNewest() {
+    for (const b of document.querySelectorAll(".nwseg")) b.setAttribute("aria-pressed", String(b.dataset.nw === nwView));
+    const box = $("newest"); if (!box) return;
+    const open = roles.filter(r => group(r.status) === "pre");
+    const dated = open.filter(postedOf);
+    const stats = $("nw-stats"); stats.replaceChildren();
+    for (const [n, l] of [[dated.filter(r => ageDays(postedOf(r)) <= 7).length, "posted in the last 7 days"], [dated.filter(r => ageDays(postedOf(r)) <= 14).length, "in the last 14 days"], [dated.length, "open roles with a date"], [open.length - dated.length, "open roles without a date"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    box.replaceChildren();
+    if (nwView === "undated") {
+      const list = open.filter(r => !postedOf(r)).sort((a, b) => String(b.addedOn || "").localeCompare(String(a.addedOn || "")) || b.fit - a.fit);
+      $("nw-tally").textContent = list.length + " shown";
+      if (!list.length) { box.appendChild(el("div", "empty", "Every open role has a posting date.")); return; }
+      for (const r of list) {
+        const it = el("div", "due-item pv-item");
+        const d = el("div", "days"); d.appendChild(el("b", null, "?")); d.appendChild(el("span", null, "date")); it.appendChild(d);
+        it.appendChild(cardMid(r, [["Added to tracker", r.addedOn || "early November"]]));
+        it.appendChild(cardActs(r)); box.appendChild(it);
+      }
+      return;
+    }
+    let list = dated;
+    if (nwView === "path") list = list.filter(onPath);
+    if (nwView === "pm") list = list.filter(isPmType);
+    list = list.slice().sort((a, b) => postedOf(b).localeCompare(postedOf(a)) || tierRank(a.tier) - tierRank(b.tier) || b.fit - a.fit);
+    $("nw-tally").textContent = list.length + " shown";
+    if (!list.length) { box.appendChild(el("div", "empty", "No dated postings in this view yet.")); return; }
+    let cur = -1;
+    for (const r of list) {
+      const a = ageDays(postedOf(r));
+      const bi = BUCKETS.findIndex(([max]) => a <= max);
+      if (bi !== cur) {
+        cur = bi;
+        const n = list.filter(x => BUCKETS.findIndex(([max]) => ageDays(postedOf(x)) <= max) === bi).length;
+        const g = el("div", "mgroup"); g.appendChild(el("h3", null, BUCKETS[bi][1])); g.appendChild(el("span", null, n + (n === 1 ? " role" : " roles"))); box.appendChild(g);
+      }
+      box.appendChild(datedCard(r, postedOf(r)));
+    }
+  }
+  for (const b of document.querySelectorAll(".nwseg")) b.addEventListener("click", () => {
+    nwView = b.dataset.nw; try { localStorage.setItem("nwView", nwView); } catch (e) {}
+    renderNewest();
+  });
+
+  // ---- Bay Area ----
+  const BAY = [
+    ["Peninsula (closest to Menlo)", /south san francisco|\bssf\b|burlingame|san mateo|foster city|redwood city|menlo park|atherton|palo alto|brisbane|san carlos|belmont|millbrae|san bruno/i],
+    ["South Bay", /mountain view|sunnyvale|santa clara|san jose|cupertino|milpitas|los gatos|campbell/i],
+    ["San Francisco", /san francisco|\bsf\b/i],
+    ["East Bay", /oakland|berkeley|emeryville|fremont|pleasanton|hayward|walnut creek|livermore|newark, ca|alameda|san ramon|dublin, ca/i],
+    ["North Bay", /san rafael|novato|petaluma|santa rosa|napa|sausalito/i],
+  ];
+  const OTHER_CITY = /seattle|bellevue|redmond|new york|\bnyc\b|austin|chicago|boston|los angeles|san diego|denver|atlanta|remote|irvine|portland|washington|dallas/i;
+  const bayArea = r => { const loc = r.location || ""; for (const [name, re] of BAY) if (re.test(loc)) return name; return r.locGroup === "Bay Area" ? "Bay Area, city not listed" : ""; };
+  let bayView = "open";
+  try { bayView = localStorage.getItem("bayView") || "open"; if (!["open","ready","pm","all"].includes(bayView)) bayView = "open"; } catch (e) {}
+  function renderBay() {
+    for (const b of document.querySelectorAll(".bayseg")) b.setAttribute("aria-pressed", String(b.dataset.b === bayView));
+    const box = $("bayarea"); if (!box) return;
+    const all = roles.filter(bayArea);
+    const open = all.filter(r => group(r.status) === "pre");
+    const stats = $("bay-stats"); stats.replaceChildren();
+    for (const [n, l] of [[open.length, "open Bay Area roles"], [open.filter(r => bayArea(r).startsWith("Peninsula")).length, "on the Peninsula"], [open.filter(r => r.pkgBuilt).length, "with a package"], [all.filter(r => everApplied(r.status)).length, "applied"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    let list = bayView === "all" ? all : open;
+    if (bayView === "ready") list = list.filter(r => r.pkgBuilt);
+    if (bayView === "pm") list = list.filter(isPmType);
+    const order = BAY.map(b => b[0]).concat(["Bay Area, city not listed"]);
+    list = list.slice().sort((a, b) => order.indexOf(bayArea(a)) - order.indexOf(bayArea(b)) || tierRank(a.tier) - tierRank(b.tier) || b.fit - a.fit);
+    $("bay-tally").textContent = list.length + " shown";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "No Bay Area roles in this view.")); return; }
+    let cur = "";
+    for (const r of list) {
+      const area = bayArea(r);
+      if (area !== cur) {
+        cur = area; const n = list.filter(x => bayArea(x) === area).length;
+        const g = el("div", "mgroup"); g.appendChild(el("h3", null, area)); g.appendChild(el("span", null, n + (n === 1 ? " role" : " roles"))); box.appendChild(g);
+      }
+      const it = el("div", "st-item");
+      const f = el("div", "st-fit"); f.appendChild(el("b", null, Number(r.fit).toFixed(0))); f.appendChild(el("span", null, "fit")); f.setAttribute("aria-label", "Fit " + r.fit); it.appendChild(f);
+      const p = postedOf(r);
+      const mid = cardMid(r, p ? [["Posted", p]] : []);
+      const m = mid.querySelector(".meta");
+      if (OTHER_CITY.test(r.location || "")) m.appendChild(el("span", "chip", "Other cities too"));
+      if (area.startsWith("Peninsula")) m.insertBefore(el("span", "chip near", "Near Menlo"), m.firstChild);
+      if (r.pkgBuilt) { const n = bracketCount(letterOf(r)); if (n) m.appendChild(el("span", "chip brk", n + " bracket" + (n === 1 ? "" : "s"))); }
+      it.appendChild(mid);
+      it.appendChild(cardActs(r));
+      box.appendChild(it);
+    }
+  }
+  for (const b of document.querySelectorAll(".bayseg")) b.addEventListener("click", () => {
+    bayView = b.dataset.b; try { localStorage.setItem("bayView", bayView); } catch (e) {}
+    renderBay();
+  });
+
+  // ---- Best odds (estimated chance of an offer) ----
+  // Starts from the role's interview-odds range (Claude/Hermes estimates) and adjusts it.
+  // Every factor is shown on the card so the ranking can be checked.
+  const SELECTIVE = /^(meta|coinbase|databricks|microsoft|salesforce|uber|stripe|pinterest|tiktok|bytedance|amazon|adobe|intuit|nvidia|atlassian|docusign|snowflake|zillow|paypal|epic games|airbnb|apple|google|netflix|linkedin|cloudflare|ramp|addepar|jpmorgan|goldman|mongodb|crusoe|sony|nintendo|walmart|nike|spacex|xai|anduril)/i;
+  const STRETCH_RE = /stretch|reach|asks for a (cs|technical)|requires (a )?bachelor'?s in cs|engineering degree|developer-level|strong ml|advanced statistics|prior pm experience|needs prior/i;
+  const midOf = s => { const m = /(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\s*%/.exec(s || ""); return m ? (Number(m[1]) + Number(m[2])) / 2 : 4; };
+  function oddsOf(r) {
+    const why = [];
+    let p = midOf(r.interviewProb);
+    why.push(["Interview range " + (r.interviewProb || "not set") , 0]);
+    const fit = Number(r.fit) || 50;
+    const fm = 1 + (fit - 55) * 0.025; p *= fm;
+    if (fit >= 62) why.push(["Strong fit (" + fit.toFixed(0) + ")", 1]); else if (fit < 52) why.push(["Weaker fit (" + fit.toFixed(0) + ")", -1]);
+    if (SELECTIVE.test(r.company || "")) { p *= 0.7; why.push(["Very selective company", -1]); }
+    if (STRETCH_RE.test((r.flag || "") + " " + (r.tier || "") + " " + (Array.isArray(r.pkgTodo) ? r.pkgTodo.join(" ") : ""))) { p *= 0.7; why.push(["Stretch requirement", -1]); }
+    if (bayArea(r)) { p *= 1.15; why.push(["Bay Area, near you", 1]); }
+    if (isStartup(r) && !SELECTIVE.test(r.company || "")) { p *= 1.1; why.push(["Startup: smaller applicant pool", 1]); }
+    const po = postedOf(r);
+    if (po && ageDays(po) <= 14) { p *= 1.1; why.push(["Posted in the last 2 weeks", 1]); }
+    else if (po && ageDays(po) > 75) { p *= 0.85; why.push(["Posted over 75 days ago", -1]); }
+    if (alumniAt(r.company).length) { p *= 1.2; why.push(["Menlo alum to ask for a referral", 1]); }
+    if (/^ups$/i.test(r.company || "")) { p *= 1.2; why.push(["You've worked at UPS", 1]); }
+    if (r.type === "PM / APM") { p *= 0.9; why.push(["PM roles draw the most applicants", -1]); }
+    if (/confirm|unconfirmed|not stated|could not/i.test(r.flag || "")) why.push(["Check the posting first", 0]);
+    const interview = Math.max(0.5, Math.min(25, p));
+    const offer = Math.max(0.2, Math.min(10, interview * 0.3));
+    return { interview, offer, why };
+  }
+  const fmtPct = n => n < 1 ? n.toFixed(1) + "%" : Math.round(n * 10) / 10 + "%";
+  let oddsView = "all";
+  try { oddsView = localStorage.getItem("oddsView") || "all"; if (!["all","pm","bay","startup"].includes(oddsView)) oddsView = "all"; } catch (e) {}
+  function oddsList() {
+    return roles.filter(r => group(r.status) === "pre" && !(r.deadlineDate && r.deadlineDate < todayISO))
+      .map(r => ({ r, o: oddsOf(r) })).sort((a, b) => b.o.offer - a.o.offer || b.r.fit - a.r.fit);
+  }
+  function renderOdds() {
+    for (const b of document.querySelectorAll(".oseg")) b.setAttribute("aria-pressed", String(b.dataset.o === oddsView));
+    const box = $("odds"); if (!box) return;
+    const all = oddsList();
+    const topBox = $("odds-top");
+    if (topBox) {
+      topBox.replaceChildren();
+      if (!all.length) topBox.appendChild(el("div", "empty", "No open roles."));
+      all.slice(0, 10).forEach(({ r, o }, i) => {
+        const it = el("div", "q-item");
+        it.appendChild(el("span", "rank", String(i + 1)));
+        const mid = el("div");
+        const t = el("div"); t.appendChild(el("span", "co", r.company)); t.appendChild(document.createTextNode(" · ")); t.appendChild(el("span", "ti", r.title)); mid.appendChild(t);
+        const m = el("div", "meta");
+        m.appendChild(el("span", "chip tierA", fmtPct(o.offer) + " offer chance"));
+        m.appendChild(el("span", "chip", fmtPct(o.interview) + " interview"));
+        for (const [txt, s] of o.why.slice(1)) if (s > 0) m.appendChild(el("span", "chip near", "+ " + txt));
+        if (r.deadlineDate) m.appendChild(el("span", "chip due", "Due " + r.deadlineDate.slice(5)));
+        mid.appendChild(m);
+        if (r.location) mid.appendChild(el("div", "next", r.location + (r.pay ? " · " + r.pay : "")));
+        it.appendChild(mid);
+        const acts = el("div", "acts"); acts.appendChild(openLink(r)); if (r.pkgBuilt) acts.appendChild(queueButton(r)); it.appendChild(acts);
+        topBox.appendChild(it);
+      });
+    }
+    const stats = $("odds-stats"); stats.replaceChildren();
+    for (const [n, l] of [[all.length, "open roles ranked"], [all.length ? fmtPct(all[0].o.offer) : "—", "best single offer chance"], [all.filter(x => x.o.offer >= 2).length, "roles at 2%+ offer chance"], [all.slice(0, 25).filter(x => bayArea(x.r)).length, "Bay Area roles in the top 25"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    let list = all;
+    if (oddsView === "pm") list = list.filter(x => isPmType(x.r));
+    if (oddsView === "bay") list = list.filter(x => bayArea(x.r));
+    if (oddsView === "startup") list = list.filter(x => isStartup(x.r));
+    $("odds-tally").textContent = list.length + " shown";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "No open roles in this view.")); return; }
+    const BANDS = [[2, "Best odds"], [1, "Good odds"], [0, "Long shots"]];
+    let cur = -1;
+    list.forEach(({ r, o }, i) => {
+      const bi = BANDS.findIndex(([min]) => o.offer >= min);
+      if (bi !== cur) {
+        cur = bi; const n = list.filter(x => BANDS.findIndex(([min]) => x.o.offer >= min) === bi).length;
+        const g = el("div", "mgroup"); g.appendChild(el("h3", null, BANDS[bi][1] + (bi === 0 ? " (2%+ offer chance)" : bi === 1 ? " (1-2%)" : " (under 1%)"))); g.appendChild(el("span", null, n + (n === 1 ? " role" : " roles"))); box.appendChild(g);
+      }
+      const it = el("div", "due-item pv-item");
+      const d = el("div", "days" + (bi === 0 ? " fresh" : bi === 2 ? "" : " soon"));
+      d.appendChild(el("b", null, fmtPct(o.offer))); d.appendChild(el("span", null, "offer"));
+      d.setAttribute("aria-label", "Rank " + (i + 1) + ", estimated offer chance " + fmtPct(o.offer));
+      it.appendChild(d);
+      const mid = cardMid(r, [["Rank", "#" + (i + 1)], ["Est. interview", fmtPct(o.interview)]]);
+      const wm = el("div", "meta");
+      for (const [t, s] of o.why.slice(1)) wm.appendChild(el("span", "chip" + (s > 0 ? " near" : s < 0 ? " flag" : ""), (s > 0 ? "+ " : s < 0 ? "− " : "") + t));
+      mid.insertBefore(wm, mid.children[2] || null);
+      it.appendChild(mid);
+      it.appendChild(cardActs(r));
+      box.appendChild(it);
+    });
+  }
+  for (const b of document.querySelectorAll(".oseg")) b.addEventListener("click", () => {
+    oddsView = b.dataset.o; try { localStorage.setItem("oddsView", oddsView); } catch (e) {}
+    renderOdds();
+  });
+
+  // ---- Game plan: the order and day to apply to every open role ----
+  // Summer base: San Francisco (commute weighting below).
+  function commuteOf(r) {
+    const loc = r.location || "", area = bayArea(r);
+    if (/san francisco|\bsf\b/i.test(loc) && !/south san francisco/i.test(loc)) return [1.25, "In SF, where you'll live"];
+    if (area.startsWith("Peninsula")) return [1.15, "Short Caltrain ride from SF"];
+    if (/livermore|pleasanton|dublin, ca/i.test(loc)) return [1.0, "BART plus a short ride from SF (about 75 min)"];
+    if (area === "East Bay") return [1.15, "Short BART ride from SF"];
+    if (area === "South Bay") return [1.05, "Caltrain commute from SF (about an hour)"];
+    if (area) return [1.1, "Bay Area"];
+    if (/remote/i.test(loc) || r.mode === "Remote") return [1.1, "Remote: work from SF"];
+    const help = /relocation|housing (stipend|support|bonus)|housing help/i.test((r.flag || "") + " " + (r.pay || "") + " " + (Array.isArray(r.pkgTodo) ? r.pkgTodo.join(" ") : ""));
+    return help ? [0.95, "Out of state, housing help offered"] : [0.8, "Out of state: you'd need summer housing"];
+  }
+  // Menlo College graduation requirement (menlo.edu/internships, read 2026-11-24): a six-unit internship approved by
+  // Internships & Career Services BEFORE accepting; 280+ on-site hours; not virtual/home office, not on campus, not a family
+  // business, not a place you've worked before (exceptions possible); in ICS's pre-approved regions; summer 2027 or senior year.
+  function creditOf(r) {
+    const loc = r.location || "", area = bayArea(r);
+    if (/^ups$/i.test(r.company || "")) return [0.7, "Needs a Menlo exception: you've worked at UPS", -1];
+    if (!area && (/remote|virtual/i.test(loc) || r.mode === "Remote")) return [0.45, "Won't count for Menlo credit: remote", -1];
+    if (area) return [1.15, "Should count for Menlo credit (Bay Area, on site)", 1];
+    return [0.85, "Ask Career Services if this region counts for credit", 0];
+  }
+  const WINDOWS = [[/^microsoft/i, d => Number(d.slice(8)) <= 7, "Microsoft only takes applications the first week of each month"]];
+  // Daily capacity: sprint this week, steady through mid-December, MAG26 pause, holiday pace, then January.
+  function capOn(iso) {
+    const md = iso.slice(5), dow = new Date(iso + "T12:00:00").getDay(), wkend = dow === 0 || dow === 6;
+    if (md >= "12-18" && md <= "12-21") return 0;               // MAG26 tournament on Guam
+    if (["11-26", "12-24", "12-25", "12-31", "01-01"].includes(md)) return 0;   // Thanksgiving and holidays
+    if (iso <= "2026-11-30") return 4;                          // deadline sprint
+    if (iso <= "2026-12-17") return wkend ? 1 : 3;
+    if (iso <= "2027-01-04") return 3;                          // winter break
+    return wkend ? 0 : 3;
+  }
+  const PHASES = [
+    ["Deadline sprint", "2000-01-01", "2026-11-30", "About 4 a day (Thanksgiving off). Everything closing by early December, plus brand-new postings."],
+    ["Best bets", "2026-12-01", "2026-12-17", "3 a weekday, 1 on weekends. Highest odds and AI PM fits, Microsoft's Dec 1 to 7 window."],
+    ["MAG26 pause", "2026-12-18", "2026-12-21", "Tournament on Guam. No applications; collect real numbers for your resume."],
+    ["Winter break push", "2026-12-22", "2027-01-04", "3 a day (off Dec 24-25, 31, Jan 1). Applications sit at the top of the pile when recruiters return."],
+    ["January finish", "2027-01-05", "2099-12-31", "3 a weekday until the list is done, plus new postings as they appear."],
+  ];
+  const phaseOf = iso => PHASES.find(p => iso >= p[1] && iso <= p[2]) || PHASES[PHASES.length - 1];
+  const addDays = (iso, n) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  function planScore(r, o) {
+    const why = [];
+    let s = o.offer;
+    const t = r.type;
+    if (t === "PM / APM" || t === "AI product & strategy") { s *= 1.3; why.push(["Fits your AI PM goal", 1]); }
+    else if (r.aiPmPath === "High") { s *= 1.15; why.push(["Strong stepping stone to AI PM", 1]); }
+    else if (r.aiPmPath === "Med") s *= 1.05;
+    else if (t === "Data science") s *= 0.85;
+    const [cm, ct] = commuteOf(r); s *= cm; why.push([ct, cm > 1 ? 1 : cm < 1 ? -1 : 0]);
+    const [km, kt, ks] = creditOf(r); s *= km; why.unshift([kt, ks]);
+    const po = postedOf(r);
+    if (po && ageDays(po) <= 10) { s *= 1.15; why.push(["Fresh posting: early applicants get read first", 1]); }
+    if (isStartup(r) && !SELECTIVE.test(r.company || "")) { s *= 1.05; why.push(["Rolling review: earlier is better", 1]); }
+    if (needsCheck(r) || /confirm|not stated|unconfirmed|could not/i.test(r.flag || "")) { s *= 0.75; why.push(["Check the posting first", -1]); }
+    if (!r.pkgBuilt) { s *= 0.9; why.push(["No package yet", -1]); }
+    return { s, why };
+  }
+  function buildPlan() {
+    const { overSet } = rushList();
+    const pool = roles.filter(r => group(r.status) === "pre" && !(r.deadlineDate && r.deadlineDate < todayISO))
+      .map(r => { const o = oddsOf(r); const p = planScore(r, o); return { r, o, s: p.s, why: p.why, over: overSet.has(r) }; });
+    // Per-company limit (2026-11-25): one founder reads every startup application, and unrelated
+    // picks at one big company look scattered. Applied roles count toward the limit. Highest plan score wins.
+    const counts = new Map();
+    for (const r of roles) if (liveApp(r.status)) { const k = coKey(r.company); counts.set(k, (counts.get(k) || 0) + 1); }
+    for (const x of pool.filter(x => !x.over).sort((a, b) => b.s - a.s || b.r.fit - a.r.fit)) {
+      if (x.r.capOverride === true) continue;
+      const k = coKey(x.r.company), lim = coLimit(x.r), n = counts.get(k) || 0;
+      if (n < lim) counts.set(k, n + 1); else { x.coCap = true; x.capMsg = coCapMsg(x.r, roles.filter(r => coKey(r.company) === k && liveApp(r.status)).length); }
+    }
+    const main = pool.filter(x => !x.over && !x.coCap).sort((a, b) => b.s - a.s || b.r.fit - a.r.fit);
+    const over = pool.filter(x => x.over);
+    const capped = pool.filter(x => x.coCap).sort((a, b) => b.s - a.s);
+    const plan = [];
+    let day = todayISO, used = 0, guard = 0;
+    while (main.length && guard++ < 400) {
+      const cap = capOn(day);
+      if (used >= cap) { day = addDays(day, 1); used = 0; continue; }
+      // Deadlines come first: anything due within 7 days of this slot, soonest first.
+      let i = main.reduce((best, x, k) => (x.r.deadlineDate && daysBetween(day, x.r.deadlineDate) <= 7 && (best < 0 || x.r.deadlineDate < main[best].r.deadlineDate)) ? k : best, -1);
+      // Window-limited roles (Microsoft) go in the first open window: the next window may be the last.
+      if (i < 0) i = main.findIndex(x => { const w = WINDOWS.find(w => w[0].test(x.r.company || "")); return w && w[1](day); });
+      if (i < 0) i = main.findIndex(x => { const w = WINDOWS.find(w => w[0].test(x.r.company || "")); return !w || w[1](day); });
+      if (i < 0) { day = addDays(day, 1); used = 0; continue; }
+      const x = main.splice(i, 1)[0];
+      x.date = day; x.reasons = x.why.slice();
+      if (x.r.deadlineDate) x.reasons.unshift(["Deadline " + x.r.deadlineDate.slice(5), daysBetween(todayISO, x.r.deadlineDate) <= 10 ? 1 : 0]);
+      const w = WINDOWS.find(w => w[0].test(x.r.company || "")); if (w) x.reasons.unshift([w[2], 0]);
+      plan.push(x); used++;
+    }
+    for (const x of over) { x.date = ""; x.reasons = [["Over the company's application limit: only if a higher pick closes", -1]]; plan.push(x); }
+    for (const x of capped) { x.date = ""; x.reasons = [[x.capMsg, -1]]; plan.push(x); }
+    return plan;
+  }
+  const liveApp = st => everApplied(st) && st !== "Rejected";
+  const coKey = c => String(c || "").toLowerCase().replace(/\(.*?\)/g, "").replace(/\bof america\b|,?\s*\b(inc|llc|corp|corporation|co)\b\.?/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  // Small teams where one person sees every application. Larger startups (Zipline, Illumio, Tenstorrent) use the 3 limit.
+  const SMALL_EXTRA = /^(bask health|usafacts|paretohealth)/i, NOT_SMALL = /^(zipline|illumio|tenstorrent)/i;
+  const isSmallCo = r => SMALL_EXTRA.test(r.company || "") || (isStartup(r) && !SELECTIVE.test(r.company || "") && !NOT_SMALL.test(r.company || ""));
+  const coLimit = r => isSmallCo(r) ? 1 : 3;
+  const coCapMsg = (r, applied) => (isSmallCo(r) ? "Startup limit: 1 application here" : "Company limit: 3 applications here") +
+    (applied ? " (you've applied to " + applied + ")" : "; your higher-ranked pick" + (isSmallCo(r) ? " is" : "s are") + " already in the plan");
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const dayLabel = iso => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  // Every Game plan card: open the posting, save the resume and cover letter (separately or both), edit the letter, queue, status.
+  function planActs(r) {
+    const acts = el("div", "acts");
+    const r1 = el("div", "row2");
+    if (r.url) { const a = el("a", "open", "Open posting ↗"); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; r1.appendChild(a); }
+    else r1.appendChild(el("span", "chip", "No posting link"));
+    r1.appendChild(statusSelect(r)); acts.appendChild(r1);
+    if (r.pkgBuilt) {
+      const r2 = el("div", "row2");
+      const rb = el("button", null, "Save resume"); rb.type = "button"; rb.title = "Downloads the tailored resume PDF for this role";
+      rb.addEventListener("click", () => saveFile(r.key, "resume", rb)); r2.appendChild(rb);
+      const lb = letterButton(r); lb.textContent = "Save cover letter"; r2.appendChild(lb);
+      const both = el("button", "ghost", "Save both"); both.type = "button";
+      both.addEventListener("click", async () => {
+        await saveFile(r.key, "resume", rb);
+        if (r.pkgLetterEdited && r.pkgLetterEdited.trim()) await saveLetterPdf(r, r.pkgLetterEdited, lb);
+        else await saveFile(r.key, "letter", lb);
+      });
+      r2.appendChild(both);
+      acts.appendChild(r2);
+      const r3 = el("div", "row2");
+      const eb = el("button", "ghost editbtn", "Edit letter"); eb.type = "button"; r3.appendChild(eb);
+      r3.appendChild(queueButton(r));
+      acts.appendChild(r3);
+    } else acts.appendChild(el("span", "chip brk", "No package yet: ask Claude to build one"));
+    return acts;
+  }
+  let planView = "week";
+  try { planView = localStorage.getItem("planView") || "week"; if (!["week","month","all"].includes(planView)) planView = "week"; } catch (e) {}
+  function renderPlan() {
+    for (const b of document.querySelectorAll(".plseg")) b.setAttribute("aria-pressed", String(b.dataset.pl === planView));
+    const box = $("plan"); if (!box) return;
+    const plan = buildPlan();
+    const applied = roles.filter(r => everApplied(r.status));
+    const wkAgo = addDays(todayISO, -6);
+    const thisWeek = applied.filter(r => (r.appliedOn || "") >= wkAgo).length;
+    const dueWeek = plan.filter(x => x.date && x.date <= addDays(todayISO, 6)).length;
+    const lastDate = plan.filter(x => x.date).map(x => x.date).sort().pop();
+    const stats = $("plan-stats"); stats.replaceChildren();
+    for (const [n, l] of [[plan.length, "open roles in the plan"], [plan.filter(x => creditOf(x.r)[2] > 0).length, "should count for Menlo credit"], [dueWeek, "to send in the next 7 days"], [thisWeek, "sent in the last 7 days"], [lastDate ? dayLabel(lastDate) : "—", "plan finishes"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    // Counselor brief
+    const br = $("plan-brief"); br.replaceChildren();
+    br.appendChild(el("h3", null, "How to work this plan"));
+    const ph = el("div", "phases");
+    for (const [name, a, b, txt] of PHASES) {
+      const n = plan.filter(x => x.date && x.date >= a && x.date <= b).length;
+      const p = el("div", "phase" + (todayISO >= a && todayISO <= b ? " now" : ""));
+      p.appendChild(el("b", null, name + (name === "MAG26 pause" ? "" : " · " + n + " apps")));
+      p.appendChild(el("span", null, (a < "2026-01-01" ? "Now" : dayLabel(a)) + " to " + (b > "2098-01-01" ? "done" : dayLabel(b))));
+      p.appendChild(el("span", null, txt));
+      ph.appendChild(p);
+    }
+    br.appendChild(ph);
+    const ol = el("ol");
+    for (const t of [
+      "You need an internship to graduate. Menlo only gives credit for one that's on site (not remote), 280+ hours, in an approved region, somewhere you haven't worked before, and approved by Career Services before you accept. So Bay Area on-site roles are ranked higher, and remote roles lower. Email careerservices@menlo.edu this week to ask which regions are approved.",
+      "Never accept an offer before Career Services confirms it for credit. Get the offer, send them the job description, then accept.",
+      "Your safety net: Lawrence Livermore (2 business roles), SFO's Career Advance internship, McGrath RentCorp and the Bay Area startups. A Fall 2027 internship can also count, since your senior year runs through December.",
+      "Send each day's applications in order. Deadlines are already slotted before they close.",
+      "Company limits: 1 application per startup and 3 per larger company, counting what you've already sent. Your best-ranked roles there are scheduled; the rest wait under \"Only if a slot opens\" and move up if a pick closes or gets a no. Use \"Plan it anyway\" to override one.",
+      "Before you submit, open the posting and confirm it's live. For \"Check first\" roles, confirm the term or eligibility in 2 minutes; if it fails, remove the role instead of applying.",
+      "Right after you apply, set the status to Applied. The date is recorded and the rest of the plan moves up.",
+      "For every top-20 role, find one person there (a Menlo alum, or someone from Guam, Menlo soccer or Franklin Pierce) and send the Alumni-tab message the same day. A referral can triple your odds.",
+      "Keep your letters as they are unless a posting asks something new; quality is already there, and speed matters more now.",
+      "Your summer base is San Francisco, so SF, Peninsula and East Bay roles rank higher. If you're willing to relocate for a strong offer, out-of-state roles are still worth sending.",
+    ]) ol.appendChild(el("li", null, t));
+    br.appendChild(ol);
+    // List
+    const lim = planView === "week" ? addDays(todayISO, 6) : planView === "month" ? addDays(todayISO, 29) : "9999";
+    const list = plan.filter(x => planView === "all" || (x.date && x.date <= lim));
+    $("plan-tally").textContent = list.length + " shown";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "Nothing left to send. Ask Claude to find new roles.")); return; }
+    let curDay = null;
+    list.forEach((x, i) => {
+      const rank = plan.indexOf(x) + 1;
+      if (x.date !== curDay) {
+        curDay = x.date;
+        const n = list.filter(y => y.date === x.date).length;
+        const g = el("div", "mgroup");
+        g.appendChild(el("h3", null, x.date ? dayLabel(x.date) + (x.date === todayISO ? " (today)" : "") + " · " + phaseOf(x.date)[0] : "Only if a slot opens"));
+        g.appendChild(el("span", null, n + (n === 1 ? " application" : " applications")));
+        box.appendChild(g);
+      }
+      const it = el("div", "due-item pv-item");
+      const d = el("div", "days" + (rank <= 15 ? " fresh" : ""));
+      d.appendChild(el("b", null, "#" + rank)); d.appendChild(el("span", null, "order"));
+      it.appendChild(d);
+      const mid = cardMid(x.r, [["Offer chance", fmtPct(x.o.offer)], ["Interview", fmtPct(x.o.interview)]]);
+      const wm = el("div", "meta");
+      for (const [t, s] of x.reasons) wm.appendChild(el("span", "chip" + (s > 0 ? " near" : s < 0 ? " flag" : ""), (s > 0 ? "+ " : s < 0 ? "− " : "") + t));
+      mid.insertBefore(wm, mid.children[2] || null);
+      it.appendChild(mid);
+      const pa = planActs(x.r);
+      if (x.coCap || x.r.capOverride === true) {
+        const on = x.r.capOverride === true;
+        const ob = el("button", "ghost", on ? "Undo: keep to the limit" : "Plan it anyway"); ob.type = "button"; ob.disabled = !db || !canWrite;
+        ob.title = on ? "Put this role back under the company limit" : "Schedule this role even though it's over the company limit";
+        ob.addEventListener("click", () => { x.r.capOverride = !on; write("roles/" + x.r.key, { capOverride: !on }); render(); });
+        const rr = el("div", "row2"); rr.appendChild(ob); pa.appendChild(rr);
+        if (on) wm.appendChild(el("span", "chip", "Over the company limit by your choice"));
+      }
+      it.appendChild(pa);
+      if (x.r.pkgBuilt) it.appendChild(letterPanel(x.r, "g", it.querySelector(".editbtn")));
+      box.appendChild(it);
+    });
+  }
+  for (const b of document.querySelectorAll(".plseg")) b.addEventListener("click", () => {
+    planView = b.dataset.pl; try { localStorage.setItem("planView", planView); } catch (e) {}
+    renderPlan();
+  });
+
+  // ---- Applied: what you've sent and what to do next ----
+  function appliedDate(r) { return r.appliedOn ? [r.appliedOn, false] : [String(r.updatedAt || "").slice(0, 10), true]; }
+  function nextStepOf(r, days) {
+    const s = r.status;
+    if (s === "Offer") return ["Offer! Ask for the deadline and compare before you accept.", 1];
+    if (s === "Interviewing") return ["Prep 5 STAR stories and 2 product questions. Send a thank-you within 24 hours of each interview.", 1];
+    if (s === "Online assessment") return ["Finish the assessment within 3 to 5 days of the invite.", 1];
+    if (s === "Rejected") return ["Closed. Ask for feedback if you had an interview, then move on.", 0];
+    if (days <= 6) return ["Wait. Watch your email and the company portal for an assessment invite.", 0];
+    if (days <= 13) return ["Follow up now: message a recruiter or a Menlo alum there on LinkedIn (template in Alumni).", -1];
+    if (days <= 30) return ["Check the portal. If there's no change, send one polite follow-up, then leave it.", -1];
+    return ["Likely no reply. Keep applying; mark Rejected if you hear.", 0];
+  }
+  function renderApplied() {
+    const box = $("appliedlist"); if (!box) return;
+    const list = roles.filter(r => everApplied(r.status) || r.status === "Offer")
+      .map(r => { const [d, approx] = appliedDate(r); return { r, d, approx, days: d ? daysBetween(d, todayISO) : 0 }; })
+      .sort((a, b) => b.d.localeCompare(a.d));
+    const stats = $("applied-stats"); stats.replaceChildren();
+    const pm = list.filter(x => isPmType(x.r)).length;
+    const live = list.filter(x => x.r.status === "Applied").length;
+    const ints = list.filter(x => ["Online assessment", "Interviewing", "Offer"].includes(x.r.status)).length;
+    const fup = list.filter(x => x.r.status === "Applied" && x.days >= 7 && x.days <= 13).length;
+    for (const [n, l] of [[list.length, "applications sent"], [list.length ? Math.round(100 * pm / list.length) + "%" : "—", "PM or AI product (goal about 40%)"], [ints, "assessments, interviews or offers"], [fup, "due for a follow-up now"]]) {
+      const d = el("div"); d.appendChild(el("b", null, String(n))); d.appendChild(el("span", null, l)); stats.appendChild(d);
+    }
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "No applications yet. Start with today's Game plan.")); return; }
+    for (const x of list) {
+      const r = x.r;
+      const it = el("div", "due-item pv-item");
+      const d = el("div", "days" + (r.status !== "Applied" ? " fresh" : x.days >= 7 && x.days <= 13 ? " soon" : ""));
+      d.appendChild(el("b", null, String(x.days))); d.appendChild(el("span", null, x.days === 1 ? "day ago" : "days ago"));
+      it.appendChild(d);
+      const mid = cardMid(r, [["Applied", (x.approx ? "≈ " : "") + (x.d ? dayLabel(x.d) : "date unknown")], ["Status", r.status]]);
+      const [step, sg] = nextStepOf(r, x.days);
+      const sm = el("div", "meta"); sm.appendChild(el("span", "chip " + (sg > 0 ? "stepok" : "step"), "Next: " + step));
+      const cr = creditOf(r); sm.appendChild(el("span", "chip" + (cr[2] > 0 ? " near" : cr[2] < 0 ? " flag" : ""), cr[1]));
+      if (r.status === "Offer") sm.appendChild(el("span", "chip step", "Get Career Services approval before you accept"));
+      const al = alumniAt(r.company); if (al.length && r.status === "Applied") sm.appendChild(el("span", "chip alum", "Ask " + al[0].name + " (Menlo) to flag your application"));
+      mid.insertBefore(sm, mid.children[2] || null);
+      it.appendChild(mid);
+      const acts = el("div", "acts"); const r1 = el("div", "row2"); r1.appendChild(openLink(r)); r1.appendChild(statusSelect(r)); acts.appendChild(r1);
+      it.appendChild(acts);
+      box.appendChild(it);
+    }
+  }
+
+  // ---- Views (section menu) ----
+  const VIEWS = ["today", "plan", "applied", "odds", "startups", "newest", "bayarea", "posted", "packages", "roles", "alumni", "progress"];
+  let view = "today";
+  function showView(v, focus) {
+    if (!VIEWS.includes(v)) v = "today";
+    view = v;
+    for (const n of document.querySelectorAll("[data-view]")) n.hidden = n.dataset.view !== v;
+    for (const a of document.querySelectorAll(".views a")) { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+    try { localStorage.setItem("view", v); } catch (e) {}
+    if (focus) { const first = document.querySelector('[data-view="' + v + '"]'); if (first) { first.setAttribute("tabindex", "-1"); first.focus({ preventScroll: true }); } }
+  }
+  function renderNav() {
+    const set = (id, n) => { const e = $(id); if (e) e.textContent = n ? String(n) : ""; };
+    const rk = (typeof rushList === "function") ? rushList().ranked.length : 0;
+    set("n-today", rk);
+    set("n-odds", oddsList().filter(x => x.o.offer >= 2).length);
+    set("n-plan", roles.filter(r => group(r.status) === "pre" && !(r.deadlineDate && r.deadlineDate < todayISO)).length);
+    set("n-applied", roles.filter(r => everApplied(r.status) || r.status === "Offer").length);
+    set("n-startups", roles.filter(r => isStartup(r) && group(r.status) === "pre").length);
+    set("n-newest", roles.filter(r => postedOf(r) && group(r.status) === "pre" && ageDays(postedOf(r)) <= 14).length);
+    set("n-bayarea", roles.filter(r => bayArea(r) && group(r.status) === "pre").length);
+    set("n-posted", roles.filter(r => postedOf(r) && group(r.status) === "pre").length);
+    set("n-packages", roles.filter(r => r.pkgBuilt).length);
+    set("n-roles", roles.length);
+    set("n-alumni", alumni.length);
+  }
+  window.addEventListener("hashchange", () => showView(location.hash.slice(1), true));
+  (function () { let v = location.hash.slice(1); if (!VIEWS.includes(v)) { try { v = localStorage.getItem("view") || "today"; } catch (e) { v = "today"; } } showView(v); })();
+
+  // ---- Removed roles (closed postings and roles you don't qualify for) ----
+  function renderRemoved() {
+    const box = $("removed"); if (!box) return;
+    const list = removed.slice().sort((a, b) => String(a.archivedReason || "").localeCompare(String(b.archivedReason || "")) || String(a.company).localeCompare(String(b.company)));
+    $("removed-tally").textContent = list.length + " removed";
+    box.replaceChildren();
+    if (!list.length) { box.appendChild(el("div", "empty", "Nothing removed.")); return; }
+    for (const r of list) {
+      const it = el("div", "item");
+      const left = el("div");
+      const top = el("div"); top.appendChild(el("span", "co", r.company)); top.appendChild(document.createTextNode(" · ")); top.appendChild(el("span", "ti", r.title));
+      left.appendChild(top);
+      left.appendChild(el("div", "next", "Why: " + (r.archivedReason || "Removed") + (r.archivedOn ? " (" + r.archivedOn + ")" : "")));
+      it.appendChild(left);
+      const right = el("div", "ctrl"); right.appendChild(openLink(r));
+      const b = el("button", null, "Restore"); b.type = "button"; b.disabled = !db || !canWrite;
+      b.addEventListener("click", () => { b.disabled = true; write("roles/" + r.key, { archived: false }); });
+      right.appendChild(b); it.appendChild(right);
+      box.appendChild(it);
+    }
+  }
+
+  function render() { renderSummary(); renderNav(); renderOdds(); renderPlan(); renderApplied(); renderStartups(); renderNewest(); renderBay(); renderPosted(); renderRush(); renderQueue(); renderDue(); renderLists(); renderPackages(); renderTable(); renderRemoved(); renderAlumni(); }
+
+  function fillFilterOptions() {
+    const ft = $("f-type"), fm = $("f-mode");
+    if (ft.options.length === 1) for (const t of TYPES) { const o = el("option", null, t); o.value = t; ft.appendChild(o); }
+    const modes = [...new Set(roles.map(r => r.mode).filter(Boolean))].sort();
+    const cur = fm.value; fm.replaceChildren(Object.assign(el("option", null, "Any work mode"), { value: "" }));
+    for (const m of modes) { const o = el("option", null, m); o.value = m; fm.appendChild(o); }
+    fm.value = cur;
+  }
+  for (const id of ["q", "f-type", "f-tier", "f-mode", "f-status"]) $(id).addEventListener("input", renderTable);
+
+  function csv() {
+    const cols = ["label","company","title","type","tier","fit","mode","location","deadline","status","note","url"];
+    const esc = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(",")].concat(roles.map(r => cols.map(c => esc(r[c])).join(","))).join("\n");
+  }
+
+  function focusLocked() {
+    const a = document.activeElement;
+    return !!(a && a.id && /^(note-|st-|anote-|ast-|dnote-|snote-|lt-)/.test(a.id));
+  }
+
+  function showUnavailable(msg) {
+    for (const id of ["queue", "odds", "plan", "appliedlist", "newest", "bayarea", "posted", "duesoon", "next", "added", "attention", "deadlines", "pkgs", "rows", "alumni"]) { const b = $(id); b.replaceChildren(el("div", "empty", msg)); }
+  }
+
+  async function start() {
+    if (!window.claude || !window.claude.use) { showUnavailable("Open this page on claude.ai, signed in, to see your roles."); return; }
+    db = await window.claude.use("db");
+    if (!db) { showUnavailable("Your roles can't load in this view. Open the page on claude.ai while signed in."); return; }
+    db.collection("roles").limit(1000).onSnapshot(snap => {
+      const incoming = snap.docs.filter(d => d.exists).map(d => Object.assign({ key: d.id }, d.data()));
+      // keep local edits that are still saving
+      for (const r of incoming) { const p = pending.get("roles/" + r.key); if (p) Object.assign(r, p); }
+      removed = incoming.filter(r => r.archived === true);
+      roles = incoming.filter(r => r.archived !== true);
+      if (!roles.length) { showUnavailable("No roles yet. Ask Claude to load your tracker into this dashboard."); renderSummary(); return; }
+      if (focusLocked()) { renderSummary(); return; }
+      fillFilterOptions(); render();
+    }, err => { showUnavailable("Your roles stopped updating. Reload the page to reconnect."); });
+    db.collection("alumni").limit(500).onSnapshot(snap => {
+      const incoming = snap.docs.filter(d => d.exists).map(d => Object.assign({ key: d.id }, d.data()));
+      for (const a of incoming) { const p = pending.get("alumni/" + a.key); if (p) Object.assign(a, p); }
+      alumni = incoming;
+      fillWho();
+      if (!alumni.length) { $("alumni").replaceChildren(el("div", "empty", "No alumni loaded yet.")); return; }
+      if (focusLocked()) return;
+      render();
+    }, () => { $("alumni").replaceChildren(el("div", "empty", "Alumni stopped updating. Reload the page to reconnect.")); });
+    db.doc("meta/search").onSnapshot(s => {
+      if (!s.exists) return;
+      const d = s.data() || {};
+      const when = String(d.lastRun || "").slice(0, 10);
+      $("search-sub").textContent = "Last search " + (when || "not run yet") + (d.summary ? ". " + d.summary : "");
+    }, () => {});
+    const downloads = await window.claude.use("downloads");
+    downloadsApi = downloads;
+    if (downloads) {
+      const b = $("export"); b.hidden = false;
+      b.addEventListener("click", async () => {
+        if (!roles.length) return;
+        try { await downloads.save({ filename: "internship-pipeline-" + todayISO + ".csv", data: csv() }); toast("Exported"); }
+        catch (e) { if (e && e.code === "declined") return; if (e && (e.code === "unavailable" || e.code === "not_granted")) b.hidden = true; toast("Export didn't work here."); }
+      });
+    }
+  }
+  start();
+})();
+</script>
+
+</body></html>
+</body></html>
