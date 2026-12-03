@@ -92,8 +92,8 @@ MAG_ORDER = {"pm": ["found", "site", "spons", "manage"], "analytics": ["found", 
 
 PROJECT = [
  "Built an AI-assisted internship research system with Claude and Claude Code, directing AI agents to find postings, confirm they are open and record each role's requirements",
- "Created a live dashboard that tracks 200+ Summer 2027 internship roles with fit scores, deadlines, application status and Menlo alumni contacts",
- "Developed AI-assisted workflows to research internship opportunities and generate tailored resumes and cover letters based on verified job requirements",
+ "Created a live dashboard tracking 200+ internship roles by fit score, deadline and application status",
+ "Identified 100+ Menlo College alumni at target companies and built a dated plan ranking who to network with first",
 ]
 MAG4 = {
  "found": "Founded Magfootballco, a soccer organization on Guam that hosts island-wide tournaments, secures sponsorships and helps young student athletes get seen",
@@ -121,7 +121,7 @@ def build_resume(track, company, path):
     r.skill("Business: ", {"pm": "Product research, event launch, sponsor outreach, budgeting, scheduling",
                            "analytics": "Budgeting, financial management, reporting, sponsor outreach, scheduling",
                            "ops": "Logistics, scheduling, budgeting, sponsor outreach, customer service"}[t])
-    r.skill("Certifications: ", "FAA Private Pilot License (2026); Instrument Rating Training Program, AIRE Services LLC")
+    r.skill("Certifications: ", "FAA Private Pilot License (2026); VFR private pilot training, AIRE Services LLC")
     r.section("Technical Projects")
     r.entry("AI Internship Research System", "Nov. 2026 – Present", "Personal project: Claude, Claude Code, AI agents", "")
     for b in PROJECT: r.bullet(b)

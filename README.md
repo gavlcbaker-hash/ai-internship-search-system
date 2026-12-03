@@ -1,6 +1,6 @@
 # AI Internship Research System
 
-I needed a Summer 2027 internship, and my school requires one to graduate. Searching job boards by hand was slow: postings close quickly, half of them turn out to need a master's degree, and every application needs its own resume and cover letter. So I built a system that does the research and keeps the paperwork organized, while I make the decisions and send every application myself.
+I needed a Summer 2027 internship, and my school requires one to graduate. Searching job boards by hand was slow: postings close quickly, and half of them turn out to need a master's degree. So I built a system that does the research and ranking for me. The agents find and check postings and draft materials. I decide where to apply, rewrite and edit every cover letter, and send each application myself.
 
 I built it in November 2026 with Claude Code. I set the goals, the rules and the scoring, decided what each view should show, and reviewed the output. Claude Code wrote most of the code.
 
@@ -12,7 +12,7 @@ I built it in November 2026 with Claude Code. I set the goals, the rules and the
 
 1. **Finds roles.** A scheduled agent runs every 2 days. It searches the web and public job-board APIs (Greenhouse, Ashby, Lever, Workday), skips anything already tracked, and only adds a role after confirming it is open on the employer's own site.
 2. **Screens and scores them.** Each role gets a fit score from six weighted factors (analytical skills, experience, eligibility, career fit, location, leadership) and a tier. Roles that need a master's, a CS degree or a different graduation year are removed, with the reason recorded.
-3. **Builds application materials.** For each role, a Python builder makes a one-page resume variant (product, analytics or operations) and a cover letter written for that posting, as Word and PDF files.
+3. **Drafts application materials.** For each role, a Python builder makes a one-page resume variant (product, analytics or operations) and a first-draft cover letter for that posting, as Word and PDF files. The drafts follow a style guide based on a letter I wrote myself, and I edit each one before it goes out.
 4. **Plans the work.** A dashboard ranks every open role and schedules what to send each day.
 
 ## The dashboard
@@ -41,9 +41,9 @@ One HTML page with a small shared database. The main views:
 | Roles tracked since 2026-11-08 | 336 at 200 companies |
 | Removed after screening (closed, ineligible, over a company limit, duplicate) | 114 |
 | Open roles | 222 |
-| Roles with a tailored resume and cover letter | 205 |
+| Roles with drafted materials ready to review | 205 |
 | Roles added by the scheduled agent | 82 over 8 runs (7 succeeded, 1 failed offline) |
-| Applications sent | 19 |
+| Applications sent (each one reviewed and sent by me) | 19 |
 
 ## What's in this repo
 
@@ -54,7 +54,7 @@ dashboard/
   demo-shim.js        stands in for the runtime's database
   sample-data.json    30 real public postings (status reset, no personal notes)
 builder/
-  build_packages_v4.py  builds a resume + cover letter per role (python-docx)
+  build_packages_v4.py  drafts a resume + cover letter per role (python-docx)
   resume_v4.py          resume variants by track; contact details are placeholders
   docx_to_pdf.py        converts to one-page PDFs (reportlab)
   example_packages.py   example input
